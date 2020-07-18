@@ -1,21 +1,22 @@
 #Vhost Discovery
-#Usage: vhost example.com wordlist.txt
+#Usage: vhost https://example.com wordlist.txt
 vhost() {
-	ffuf -c -u https://$1 -H "Host: FUZZ.$1" -w $2 -t 100
+	domain=$(echo $1 | unfurl -u domain)
+	ffuf -mc all -c -u $1 -H "Host: FUZZ.$domain" -w $HOME/tools/wordlists/vhost.txt -ac -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:72.0) Gecko/20100101 Firefox/72.0" -o result_vhost.txt -t 100
 }
 
 vhost1() {
-	ffuf -c -u https://$1 -H "Host: FUZZ" -w $2 -t 100
+	ffuf -mc all -c -u $1 -H "Host: FUZZ" -w $HOME/tools/wordlists/vhost.txt -ac -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:72.0) Gecko/20100101 Firefox/72.0" -o result_vhost1.txt -t 100
 }
 #Content Discovery
 # Usage: ffuzz https://example.com wordlist.txt
 fuzz() {
-	ffuf -c -w $2 -u $1/FUZZ -mc 200,204,301,302,307,401,403,500,405 -e '/',.php,.txt,.db,.php.bak,.html,.md -recursion -recursion-depth 2 -maxtime-job 300 -t 100
+	ffuf -c -w $2 -u $1/FUZZ -mc 200,204,301,302,307,401,403,500,405 -H "X-Forwarded-For: 127.0.0.1" -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:72.0) Gecko/20100101 Firefox/72.0" -D -e '/',.txt,.db,.bak,js,php,bak,txt,asp,aspx,jsp,html,zip,jar,sql,json,old,gz,shtml,log,swp,yaml,yml,config,save,rsa,ppk -recursion -recursion-depth 2 -maxtime-job 300 -t 100 -ac
 }	
 
 #Usage: fuzzall hosts  wordlist.txt
 fuzzall() {
-	ffuf -c -w "$1:DOMAIN" -w $2 -u DOMAIN/FUZZ -mc 200,204,301,302,307,401,403,500,405 -e '/',.php,.txt,.db,.php.bak,.html,.md -recursion -recursion-depth 2 -maxtime-job 300 -t 100
+	ffuf -c -w "$1:DOMAIN" -w $2 -u DOMAIN/FUZZ -mc 200,204,301,302,307,401,403,500,405 -H "X-Forwarded-For: 127.0.0.1" -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:72.0) Gecko/20100101 Firefox/72.0" -D -e '/',.txt,.db,.bak,js,php,bak,txt,asp,aspx,jsp,html,zip,jar,sql,json,old,gz,shtml,log,swp,yaml,yml,config,save,rsa,ppk -recursion -recursion-depth 2 -maxtime-job 300 -t 100 -ac
 }
 #Usage: startfuzz hosts.txt
 startfuzz() {
