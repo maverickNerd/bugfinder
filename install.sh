@@ -471,6 +471,15 @@ additionalTools() {
 		https://github.com/maverickNerd/wordlists.git
 		echo -e "[$GREEN+$RESET] Done."
 	fi
+	
+	echo -e "[$GREEN+$RESET] Installing ffufplus .."
+	if [ -e "$HOME"/tools/ffufplus ]; then
+		echo -e "[$GREEN+$RESET] Already installed."
+	else
+		cd $HOME/tools || return
+		https://github.com/dark-warlord14/ffufplus.git
+		echo -e "[$GREEN+$RESET] Done."
+	fi
 }
 
 : 'Dashboard setup'
