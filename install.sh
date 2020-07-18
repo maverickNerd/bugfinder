@@ -4,7 +4,6 @@
 YELLOW="\033[133m"
 GREEN="\033[032m"
 RESET="\033[0m"
-VERSION="2.1"
 
 : 'Basic requirements'
 basicRequirements() {
@@ -118,7 +117,9 @@ golangTools() {
 	cp -r $GOPATH/src/github.com/tomnomnom/gf/examples ~/.gf
 	cd "$HOME"/tools/ || return
 	git clone https://github.com/1ndianl33t/Gf-Patterns
-	cp ~/Gf-Patterns/*.json ~/.gf
+	git clone https://github.com/dwisiswant0/gf-secrets
+	cp "$HOME"/tools/Gf-Patterns/*.json ~/.gf
+	cp "$HOME"/tools/gf-secrets/.gf/*.json ~/.gf
 	echo -e "[$GREEN+$RESET] Done."
 
 	echo -e "[$GREEN+$RESET] Installing anew.."
@@ -450,6 +451,24 @@ additionalTools() {
 	else
 		cd $HOME/tools || return
 		git clone https://github.com/devanshbatham/OpenRedireX
+		echo -e "[$GREEN+$RESET] Done."
+	fi
+
+	echo -e "[$GREEN+$RESET] Installing jsscan .."
+	if [ -e "$HOME"/tools/jsscan ]; then
+		echo -e "[$GREEN+$RESET] Already installed."
+	else
+		cd $HOME/tools || return
+		git clone https://github.com/maverickNerd/jsscan.git
+		echo -e "[$GREEN+$RESET] Done."
+	fi
+
+	echo -e "[$GREEN+$RESET] Installing wordlists .."
+	if [ -e "$HOME"/tools/wordlists ]; then
+		echo -e "[$GREEN+$RESET] Already installed."
+	else
+		cd $HOME/tools || return
+		https://github.com/maverickNerd/wordlists.git
 		echo -e "[$GREEN+$RESET] Done."
 	fi
 }
