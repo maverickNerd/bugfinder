@@ -69,8 +69,6 @@ golangInstall() {
 		echo "alias recon=$HOME/ReconPi/recon.sh" >>"$HOME"/.bashrc
 	fi
 
-	bash /etc/profile.d/golang_path.sh
-
 	source "$HOME"/.bashrc
 
 	cd "$HOME" || return
@@ -114,7 +112,7 @@ golangTools() {
 	echo -e "[$GREEN+$RESET] Installing gf.."
 	go get -u -v github.com/tomnomnom/gf
 	echo 'source $GOPATH/src/github.com/tomnomnom/gf/gf-completion.bash' >> ~/.bashrc
-	cp -r $GOPATH/src/github.com/tomnomnom/gf/examples ~/.gf
+	cp $GOPATH/src/github.com/tomnomnom/gf/examples/*.json ~/.gf
 	cd "$HOME"/tools/ || return
 	git clone https://github.com/1ndianl33t/Gf-Patterns
 	git clone https://github.com/dwisiswant0/gf-secrets
@@ -200,6 +198,10 @@ golangTools() {
 	
 	echo -e "[$GREEN+$RESET] Installing burl"
 	go get github.com/tomnomnom/burl
+	echo -e "[$GREEN+$RESET] Done."
+
+	echo -e "[$GREEN+$RESET] Installing anti-burl"
+	go get github.com/tomnomnom/hacks/anti-burl
 	echo -e "[$GREEN+$RESET] Done."
 	
 	echo -e "[$GREEN+$RESET] Installing waybackurls"
@@ -468,7 +470,7 @@ additionalTools() {
 		echo -e "[$GREEN+$RESET] Already installed."
 	else
 		cd $HOME/tools || return
-		https://github.com/maverickNerd/wordlists.git
+		git clone https://github.com/maverickNerd/wordlists.git
 		echo -e "[$GREEN+$RESET] Done."
 	fi
 	
@@ -477,7 +479,23 @@ additionalTools() {
 		echo -e "[$GREEN+$RESET] Already installed."
 	else
 		cd $HOME/tools || return
-		https://github.com/dark-warlord14/ffufplus.git
+		git clone https://github.com/dark-warlord14/ffufplus.git
+		echo -e "[$GREEN+$RESET] Done."
+	fi
+
+	echo -e "[$GREEN+$RESET] Installing broken-link-checker .."
+	sudo apt install npm
+	sudo npm install broken-link-checker -g
+	echo -e "[$GREEN+$RESET] Done."
+
+	echo -e "[$GREEN+$RESET] Installing bugfinder .."
+	if [ -e "$HOME"/tools/bugfinder ]; then
+		echo -e "[$GREEN+$RESET] Already installed."
+	else
+		cd $HOME/tools || return
+		git clone https://github.com/maverickNerd/bugfinder.git
+		sudo mv ~/.bash_profile ~/.bash_profile.orig
+		sudo cp $HOME/tools/bugfinder/.bash_profile ~/.bash_profile
 		echo -e "[$GREEN+$RESET] Done."
 	fi
 }
@@ -496,36 +514,8 @@ setupDashboard() {
 : 'Finalize'
 finalizeSetup() {
 	echo -e "[$GREEN+$RESET] Finishing up.."
-	displayLogo
-	source "$HOME"/.bashrc || return
-	echo -e "[$GREEN+$RESET] Installation script finished! "
-}
-
-: 'Execute the main functions'
-basicRequirements
-golangInstall
-golangTools
-additionalTools
-setupDashboard
-finalizeSetup
-}
-
-: 'Dashboard setup'
-setupDashboard() {
-	echo -e "[$GREEN+$RESET] Installing Nginx.."
-	sudo apt-get install -y nginx
-	sudo nginx -t
-	echo -e "[$GREEN+$RESET] Done."
-	cd /var/www/html/ || return
-	sudo chmod -R 755 .
-	# setup index.html??
-}
-
-: 'Finalize'
-finalizeSetup() {
-	echo -e "[$GREEN+$RESET] Finishing up.."
-	displayLogo
-	source "$HOME"/.bashrc || return
+	source ~/.bashrc || return
+	source ~/.bash_profile || return
 	echo -e "[$GREEN+$RESET] Installation script finished! "
 }
 

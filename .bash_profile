@@ -1,122 +1,237 @@
 #Vhost Discovery
-#Usage: vhost https://example.com wordlist.txt
 vhost() {
-	domain=$(echo $1 | unfurl -u domain)
-	ffuf -mc all -c -u $1 -H "Host: FUZZ.$domain" -w $HOME/tools/wordlists/vhost.txt -ac -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:72.0) Gecko/20100101 Firefox/72.0" -o result_vhost.txt -t 100
+	if [[ -z $1 ]]; then
+		echo "Usage: vhost https://example.com"
+	else
+		domain=$(echo $1 | unfurl -u domain)
+		ffuf -mc all -c -u $1 -H "Host: FUZZ.$domain" -w $HOME/tools/wordlists/vhost.txt -ac -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:72.0) Gecko/20100101 Firefox/72.0" -t 100 | tee vhost-$domain.txt
+	fi
 }
 
 vhost1() {
-	ffuf -mc all -c -u $1 -H "Host: FUZZ" -w $HOME/tools/wordlists/vhost.txt -ac -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:72.0) Gecko/20100101 Firefox/72.0" -o result_vhost1.txt -t 100
+	if [[ -z $1 ]]; then
+		echo "Usage: vhost1 https://example.com"
+	else
+		domain=$(echo $1 | unfurl -u domain)
+		ffuf -mc all -c -u $1 -H "Host: FUZZ" -w $HOME/tools/wordlists/vhost.txt -ac -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:72.0) Gecko/20100101 Firefox/72.0" -t 100 | tee vhost-$domain.txt
+	fi
 }
 #Content Discovery
-# Usage: ffuzz https://example.com wordlist.txt
 fuzz() {
-	ffuf -c -w $2 -u $1/FUZZ -mc 200,204,301,302,307,401,403,500,405 -H "X-Forwarded-For: 127.0.0.1" -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:72.0) Gecko/20100101 Firefox/72.0" -D -e '/',.txt,.db,.bak,js,php,bak,txt,asp,aspx,jsp,html,zip,jar,sql,json,old,gz,shtml,log,swp,yaml,yml,config,save,rsa,ppk -recursion -recursion-depth 2 -maxtime-job 300 -t 100 -ac
-}	
+	if [[ -z $1 ]]; then
+		echo "Usage: fuzz https://example.com wordlist"
+	else
+		domain=$(echo $1 | unfurl -u domain)
+		ffuf -c -w $2 -u $1/FUZZ -mc 200,204,301,302,307,401,403,500,405 -H "X-Forwarded-For: 127.0.0.1" -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:72.0) Gecko/20100101 Firefox/72.0" -D -e '/',~,.txt,.db,.bak,.js,.php,.bak,.txt,.asp,.aspx,.jsp,.html,.zip,.jar,.sql,.json,.old,.gz,.shtml,.log,.swp,.yaml,.yml,.config,.save,.rsa,.ppk -recursion -recursion-depth 2 -maxtime-job 500 -t 100 -ac -o fuzz.temp
+	cat fuzz.temp | jq '[.results[]|{status: .status, length: .length, url: .url}]' | grep -oP "status\":\s(\d{3})|length\":\s(\d{1,7})|url\":\s\"(http[s]?:\/\/.*?)\"" | paste -d' ' - - - | awk '{print $2" "$4" "$6}' | sed 's/\"//g' > fuzz-$domain.txt
+	fi
+}
 
-#Usage: fuzzall hosts  wordlist.txt
 fuzzall() {
-	ffuf -c -w "$1:DOMAIN" -w $2 -u DOMAIN/FUZZ -mc 200,204,301,302,307,401,403,500,405 -H "X-Forwarded-For: 127.0.0.1" -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:72.0) Gecko/20100101 Firefox/72.0" -D -e '/',.txt,.db,.bak,js,php,bak,txt,asp,aspx,jsp,html,zip,jar,sql,json,old,gz,shtml,log,swp,yaml,yml,config,save,rsa,ppk -recursion -recursion-depth 2 -maxtime-job 300 -t 100 -ac
+	if [[ -z $1 ]]; then
+		echo "Usage: fuzzall hosts.txt wordlist"
+	else
+		ffuf -c -w "$1:DOMAIN" -w $2 -u DOMAIN/FUZZ -mc 200,204,301,302,307,401,403,500,405 -H "X-Forwarded-For: 127.0.0.1" -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:72.0) Gecko/20100101 Firefox/72.0" -D -e '/',~,.txt,.db,.bak,.js,.php,.bak,.txt,.asp,.aspx,.jsp,.html,.zip,.jar,.sql,.json,.old,.gz,.shtml,.log,.swp,.yaml,.yml,.config,.save,.rsa,.ppk -recursion -recursion-depth 2 -maxtime-job 500 -t 100 -o fuzzall.temp
+		cat fuzzall.temp | jq '[.results[]|{status: .status, length: .length, url: .url}]' | grep -oP "status\":\s(\d{3})|length\":\s(\d{1,7})|url\":\s\"(http[s]?:\/\/.*?)\"" | paste -d' ' - - - | awk '{print $2" "$4" "$6}' | sed 's/\"//g' > fuzz_all.txt
+	fi
 }
-#Usage: startfuzz hosts.txt
 startfuzz() {
-	cat $1 | xargs -I {} python3 $HOME/tools/dirsearch/dirsearch.py -u {} -E
+	if [[ -z $1 ]]; then
+		echo "Usage: startfuzz https://example.com"
+	else
+		domain=$(echo $1 | unfurl -u domain)
+		python3 $HOME/tools/dirsearch/dirsearch.py -u $1 -E -t 50 | tee diresearch-$domain.txt
+	fi
 }
 
-#Usage: blc hosts outfile
 blc() {
-	cat $1 | gau | egrep -iv ".(jpg|gif|css|png|woff|pdf|svg|js)" | burl | tee $2
+	if [[ -z $1 ]]; then
+		echo "Usage: blc https://example.com"
+	else
+		domain=$(echo $1 | unfurl -u domain)
+		blc $1 | sort -u | grep "BROKEN" | tee brokenlinks-$domain.txt
+	fi
 }
 
-#Usage: jsscan hosts outputdir
 jsscan() {
-	$HOME/github/jsscan/jsscan.sh -l $1 -esmw -o $2
+	if [[ -z $1 ]]; then
+		echo "Usage: jsscan hosts.txt outfile.txt"
+	else
+		$HOME/tools/jsscan/jsscan.sh -l $1 -esmw -o $2
+	fi
 }
 
 # Custom Wordlist
-#Usage: wordlist example.com outfilename
 wordlist() {
-	echo $1 | gau | wordlistgen -qv | sort -u > $2
+	if [[ -z $1 ]]; then
+		echo "Usage: wordlist example.com"
+	else
+		domain=$(echo $1 | unfurl -u domain)
+		echo $1 | gau | wordlistgen -qv | sort -u > wordlist-$domain.txt
+	fi
 }
 
 # Custom Wordlist
-#Usage: wordlist hosts outfilename
 wordlisthosts() {
-	cat $1 | gau -subs | wordlistgen -qv | sort -u > $2
+	if [[ -z $1 ]]; then
+		echo "Usage: wordlisthosts hosts.txt"
+	else
+		cat $1 | gau -subs | wordlistgen -qv | sort -u > wordlist-allhosts.txt
+	fi
 }
 
-# Usage: paramlist example.com outputfile
 paramlist() { 
-	echo $1 | gau | grep "?" | unfurl keys | sort -u | tee -a $2
+	if [[ -z $1 ]]; then
+		echo "Usage: paramlist example.com"
+	else
+		domain=$(echo $1 | unfurl -u domain)
+		echo $1 | gau | grep "?" | unfurl keys | sort -u | tee param-$domain.txt
+	fi
 }
 
-# Usage: paramlist hosts outputfile
 paramlisthosts() { 
-	cat $1 | gau | grep "?" | unfurl keys | sort -u | tee -a $2
+	if [[ -z $1 ]]; then
+		echo "Usage: paramlisthosts hosts.txt"
+	else
+		cat $1 | gau | grep "?" | unfurl keys | sort -u | tee paramall.txt
+	fi
 }
 
-#Usage: arjun hosts
 arjun() {
-	echo $1 | gau | grep "?" | httpx -status-code -silent | grep "200" | cut -d " " -f1 | sort -u  | xargs -I %% python3 $HOME/tools/Arjun/arjun.py --urls %% --get -t 10 -f $HOME/tools/Arjun/db/params.txt
+	if [[ -z $1 ]]; then
+		echo "Usage: arjun example.com"
+	else
+		echo $1 | gau | grep "?" | anti-burl | awk '{print $4}' | sort -u  | xargs -I %% python3 $HOME/tools/Arjun/arjun.py --urls %% --get -t 10 -f $HOME/tools/Arjun/db/params.txt
+	fi
 }
 
-#Usage: paramspi https://example.com or paramspi example.com
 paramspi() {
-	python3 $HOME/tools/ParamSpider/paramspider.py --domain $1 --exclude woff,css,js,png,svg,jpg,txt --level high
+	if [[ -z $1 ]]; then
+		echo "Usage: paramspi example.com"
+	else
+		python3 $HOME/tools/ParamSpider/paramspider.py --domain $1 --exclude woff,css,js,png,svg,jpg,txt --level high
+	fi
 }
 
-#Usage: spider example.com outfile
 # Now run gf on this to get xss, sqli related urls
 spider() {
-	echo -e "\n\e[36m[\e[32m+\e[36m]\e[92m Starting Paramspider\e[0m\n";	
-	paramspi $1; cat output/$1.txt | grep $1 | tee $2-paramspider.txt
-	rm -rf output/
-	echo -e "\n\e[36m[\e[32m+\e[36m]\e[92m Starting hakrawler\e[0m\n";	
-	hak $1 | qsreplace FUZZ | tee $2-hakrawler.txt
-	echo -e "\n\e[36m[\e[32m+\e[36m]\e[92m Starting gospider \e[0m\n";
-	gospi $1 | qsreplace FUZZ | tee $2-gospider.txt
-	echo -e "\n\e[36m[\e[32m+\e[36m]\e[92m Started gau\e[0m\n";
-	gauq $1 | qsreplace FUZZ | tee $2-gau.txt
-	cat $2-paramspider.txt $2-hakrawler.txt $2-gospider.txt $2-gau.txt | sort -u > $2-allspider.txt
+	if [[ -z $1 ]]; then
+		echo "Usage: spider example.com"
+	else
+		domain=$(echo $1 | unfurl -u domain)
+		echo -e "\n\e[36m[\e[32m+\e[36m]\e[92m Starting Paramspider\e[0m\n";
+		paramspi $1; cat output/$1.txt | grep $1 | anti-burl | awk '{print $4}' | tee paramspider-$domain.txt
+		rm -rf output/
+		echo -e "\n\e[36m[\e[32m+\e[36m]\e[92m Starting hakrawler\e[0m\n";
+		hak $1 | tee hakrawler-$domain.txt
+		echo -e "\n\e[36m[\e[32m+\e[36m]\e[92m Starting gospider \e[0m\n";
+		gospi $1 | tee gospider-$domain.txt
+		echo -e "\n\e[36m[\e[32m+\e[36m]\e[92m Started gau\e[0m\n";
+		gauq $1 | tee gau-$domain.txt
+		cat paramspider-$domain.txt hakrawler-$domain.txt gospider-$domain.txt gau-$domain.txt | sort -u | qsreplace FUZZ > spiderlistFuzz-$domain.txt
+		cat paramspider-$domain.txt hakrawler-$domain.txt gospider-$domain.txt gau-$domain.txt | sort -u > spiderlist-$domain.txt
+	fi
 }
 
-#Usage: gospi https://example.com
 gospi() {
-	gospider -s https://$1 -c 10 -d 5 --other-source --blacklist ".(jpg|jpeg|gif|css|tif|tiff|png|ttf|woff|woff2|ico|pdf|svg|txt)" | grep -e "code-200" | awk '{print $5}'| grep $1 | grep "=" | qsreplace -a
+	if [[ -z $1 ]]; then
+		echo "Usage: gospi example.com"
+	else
+		gospider -s https://$1 -c 10 -d 5 --other-source | grep -e "code-200" | awk '{print $5}'| grep $1 | grep "=" | qsreplace -a | anti-burl | awk '{print $4}'
+	fi
 }
 
-#Usage: hak https://example.com or hak example.com
 hak() {
-	hakrawler -url $1 -depth 3 -plain | grep $1 | grep "=" | egrep -iv ".(jpg|jpeg|gif|css|tif|tiff|png|ttf|woff|woff2|ico|pdf|svg|txt|js)" | qsreplace -a
+	if [[ -z $1 ]]; then
+		echo "Usage: hak example.com"
+	else
+		hakrawler -url $1 -depth 3 -plain | grep $1 | grep "=" | qsreplace -a | anti-burl | awk '{print $4}'
+	fi
 }
 
-#Usage: gauq example.com
 gauq() {
-	gau $1 -subs | \
-	grep "=" | \
-	egrep -iv ".(jpg|jpeg|gif|css|tif|tiff|png|ttf|woff|woff2|ico|pdf|svg|txt|js)" | \
-	qsreplace -a
+	if [[ -z $1 ]]; then
+		echo "Usage: gauq example.com"
+	else
+		gau $1 -subs | \
+		grep $1 | \
+		grep "=" | \
+		qsreplace -a | \
+		anti-burl | \
+		awk '{print $4}'
+	fi
 }
 
 sqli_hak() {
-	hak $1 | python3 $HOME/Tools/DSSS/dsss.py
+	if [[ -z $1 ]]; then
+		echo "Usage: sqli_hak example.com"
+	else
+		hak $1 | egrep -iv ".(jpg|jpeg|gif|css|tif|tiff|png|ttf|woff|woff2|ico|pdf|svg|txt|js)" | python3 $HOME/Tools/DSSS/dsss.py
+	fi
 }
 
 sqli_gau() {
-	gauq $1 | python3 $HOME/Tools/DSSS/dsss.py
+	if [[ -z $1 ]]; then
+		echo "Usage: sqli_gau example.com"
+	else
+		gauq $1 | egrep -iv ".(jpg|jpeg|gif|css|tif|tiff|png|ttf|woff|woff2|ico|pdf|svg|txt|js)" | python3 $HOME/Tools/DSSS/dsss.py
+	fi
 }
 
 bxss_hak() {
-	hak $1 | grep -Eo "(http|https)://[a-zA-Z0-9./?=_-]*" | dalfox pipe -b https://sag.xss.ht -o bxsshak_result.txt
+	if [[ -z $1 ]]; then
+		echo "Usage: bxss_hak example.com"
+	else
+		hak $1 | egrep -iv ".(jpg|jpeg|gif|css|tif|tiff|png|ttf|woff|woff2|ico|pdf|svg|txt|js)" | grep -Eo "(http|https)://[a-zA-Z0-9./?=_-]*" | dalfox pipe -b https://sag.xss.ht -o bxsshak_result.txt
+	fi
 }
 
 bxss_gau() {
-	BLIND="https://sag.xss.ht"
-	gauq $1 | grep -Eo "(http|https)://[a-zA-Z0-9./?=_-]*" | \
-	dalfox pipe -b $BLIND -o bxssgau_result.txt
+	if [[ -z $1 ]]; then
+		echo "Usage: bxss_gau example.com"
+	else
+		BLIND="https://sag.xss.ht"
+		gauq $1 | egrep -iv ".(jpg|jpeg|gif|css|tif|tiff|png|ttf|woff|woff2|ico|pdf|svg|txt|js)" | grep -Eo "(http|https)://[a-zA-Z0-9./?=_-]*" | \
+		dalfox pipe -b $BLIND -o bxssgau_result.txt
+	fi
 }
 
 bxss_go() {
-	BLIND="https://sag.xss.ht"
-	gospi $1 | dalfox pipe -b $BLIND -o bxssgo_result.txt
+	if [[ -z $1 ]]; then
+		echo "Usage: bxss_go example.com"
+	else
+		BLIND="https://sag.xss.ht"
+		gospi $1 | egrep -iv ".(jpg|jpeg|gif|css|tif|tiff|png|ttf|woff|woff2|ico|pdf|svg|txt|js)" | dalfox pipe -b $BLIND -o bxssgo_result.txt
+	fi
+}
+
+xss_all() {
+	if [[ -z $1 ]]; then
+		echo "Usage: xss_all spiderlist.txt"
+	else
+		BLIND="https://sag.xss.ht"
+		cat $1 | egrep -iv ".(jpg|jpeg|gif|css|tif|tiff|png|ttf|woff|woff2|ico|pdf|svg|txt|js)" | dalfox pipe -b $BLIND -o xss_all.txt
+	fi
+}
+
+gfall() {
+	if [[ -z $1 ]]; then
+		echo "Usage: gfall spiderlist.txt"
+	else
+		mkdir -p gf_results
+		cat $1 | gf redirect > gf_results/redirect.txt
+		cat $1 | gf ssrf > gf_results/ssrf.txt
+		cat $1 | gf rce > gf_results/rce.txt
+		cat $1 | gf idor > gf_results/idor.txt
+		cat $1 | gf sqli > gf_results/sqli.txt
+		cat $1 | gf lfi > gf_results/lfi.txt
+		cat $1 | gf ssti > gf_results/ssti.txt
+		cat $1 | gf debug_logic > gf_results/debug_logic.txt
+		cat $1 | gf interestingsubs > gf_results/interestingsubs.txt
+	fi
+}
+
+# Run this in jsscan meg output. Usage: gfsecrets
+gfsecrets() {
+	for i in `gf -list`; do [[ ${i} =~ "_secrets"* ]] && gf ${i}; done
 }
