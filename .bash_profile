@@ -22,7 +22,7 @@ fuzz() {
 		echo "Usage: fuzz https://example.com wordlist"
 	else
 		domain=$(echo $1 | unfurl -u domain)
-		ffuf -c -w $2 -u $1/FUZZ -mc 200,204,301,302,307,401,403,500,405 -H "X-Forwarded-For: 127.0.0.1" -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:72.0) Gecko/20100101 Firefox/72.0" -D -e '/',~,.txt,.db,.bak,.js,.php,.bak,.txt,.asp,.aspx,.jsp,.html,.zip,.jar,.sql,.json,.old,.gz,.shtml,.log,.swp,.yaml,.yml,.config,.save,.rsa,.ppk -recursion -recursion-depth 2 -maxtime-job 500 -t 100 -ac -o fuzz.temp
+		ffuf -c -w $2 -u $1/FUZZ -mc 200,204,301,302,307,401,403,500,405 -H "X-Forwarded-For: 127.0.0.1" -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:72.0) Gecko/20100101 Firefox/72.0" -e '/',~,.txt,.db,.bak,.js,.php,.bak,.txt,.asp,.aspx,.jsp,.html,.zip,.jar,.sql,.json,.old,.gz,.shtml,.log,.swp,.yaml,.yml,.config,.save,.rsa,.ppk -recursion -recursion-depth 2 -maxtime-job 500 -t 100 -ac -o fuzz.temp
 	cat fuzz.temp | jq '[.results[]|{status: .status, length: .length, url: .url}]' | grep -oP "status\":\s(\d{3})|length\":\s(\d{1,7})|url\":\s\"(http[s]?:\/\/.*?)\"" | paste -d' ' - - - | awk '{print $2" "$4" "$6}' | sed 's/\"//g' > fuzz-$domain.txt
 	fi
 }
@@ -31,7 +31,7 @@ fuzzall() {
 	if [[ -z $1 ]]; then
 		echo "Usage: fuzzall hosts.txt wordlist"
 	else
-		ffuf -c -w "$1:DOMAIN" -w $2 -u DOMAIN/FUZZ -mc 200,204,301,302,307,401,403,500,405 -H "X-Forwarded-For: 127.0.0.1" -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:72.0) Gecko/20100101 Firefox/72.0" -D -e '/',~,.txt,.db,.bak,.js,.php,.bak,.txt,.asp,.aspx,.jsp,.html,.zip,.jar,.sql,.json,.old,.gz,.shtml,.log,.swp,.yaml,.yml,.config,.save,.rsa,.ppk -recursion -recursion-depth 2 -maxtime-job 500 -t 100 -o fuzzall.temp
+		ffuf -c -w "$1:DOMAIN" -w $2 -u DOMAIN/FUZZ -mc 200,204,301,302,307,401,403,500,405 -H "X-Forwarded-For: 127.0.0.1" -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:72.0) Gecko/20100101 Firefox/72.0" -e '/',~,.txt,.db,.bak,.js,.php,.bak,.txt,.asp,.aspx,.jsp,.html,.zip,.jar,.sql,.json,.old,.gz,.shtml,.log,.swp,.yaml,.yml,.config,.save,.rsa,.ppk -recursion -recursion-depth 2 -maxtime-job 500 -t 100 -o fuzzall.temp
 		cat fuzzall.temp | jq '[.results[]|{status: .status, length: .length, url: .url}]' | grep -oP "status\":\s(\d{3})|length\":\s(\d{1,7})|url\":\s\"(http[s]?:\/\/.*?)\"" | paste -d' ' - - - | awk '{print $2" "$4" "$6}' | sed 's/\"//g' > fuzz_all.txt
 	fi
 }
