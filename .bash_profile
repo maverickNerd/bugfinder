@@ -67,7 +67,11 @@ wordlist() {
 		echo "Usage: wordlist example.com"
 	else
 		domain=$(echo $1 | unfurl -u domain)
-		echo $1 | gau | wordlistgen -qv | sort -u > wordlist-$domain.txt
+		echo $domain | gau | wordlistgen -qv | sort -u > wordlistgen-$domain.txt
+		if ! [ -e cwff_wordlist-$domain ]; then
+			python3 $HOME/tools/bugfinder/cwff/cwff.py $domain --subdomains --recursive --connected-websites --juicy-files --use-filter-model -o cwff_wordlist-$domain
+		fi
+		cat wordlistgen-$domain.txt cwff_wordlist-$domain/endpoints.txt | sort -u > wordlist.txt
 	fi
 }
 
@@ -85,7 +89,11 @@ paramlist() {
 		echo "Usage: paramlist example.com"
 	else
 		domain=$(echo $1 | unfurl -u domain)
-		echo $1 | gau | grep "?" | unfurl keys | sort -u | tee param-$domain.txt
+		echo $1 | gau | grep $domain | grep "?" | unfurl keys | sort -u | tee param-$domain.txt
+		if ! [ -e cwff_wordlist-$domain ]; then
+			python3 $HOME/tools/bugfinder/cwff/cwff.py $domain --subdomains --recursive --connected-websites --juicy-files --use-filter-model -o cwff_wordlist-$domain
+		fi
+		cat param-$domain.txt cwff_wordlist-$domain/parameters.txt | sort -u > params.txt
 	fi
 }
 
