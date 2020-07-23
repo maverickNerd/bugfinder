@@ -498,6 +498,14 @@ additionalTools() {
 		sudo cp $HOME/tools/bugfinder/.bash_profile ~/.bash_profile
 		echo -e "[$GREEN+$RESET] Done."
 	fi
+
+	echo -e "[$GREEN+$RESET] Installing Some Configs .."
+	cd $HOME/ReconPi/configs || return
+	wget https://gist.githubusercontent.com/maverickNerd/b4b4e5f643bd146b01093bb5ed0d649f/raw/ede36414d66d7ad0a501c4384602cd46ae829b4d/token.txt -O tokens.txt
+	wget https://gist.githubusercontent.com/maverickNerd/2d0de5d547a266be039deff5686eca03/raw/003d9797cf324082c3fe6380ccdc7aa6577086dd/Amass%2520config.ini -O config.ini
+	wget https://gist.githubusercontent.com/maverickNerd/c9a008908260ed3104fa3cf3af641571/raw/fcff4cb8f00d2a1760a69fe4b1718d42d93d6912/Subfinder%2520config.yaml -O config.yaml
+	echo -e "[$GREEN+$RESET] Done."
+		
 }
 
 : 'Dashboard setup'

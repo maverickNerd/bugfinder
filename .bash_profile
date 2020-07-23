@@ -23,7 +23,7 @@ fuzz() {
 	else
 		domain=$(echo $1 | unfurl -u domain)
 		ffuf -c -w $2 -u $1/FUZZ -mc 200,204,301,302,307,401,403,500,405 -H "X-Forwarded-For: 127.0.0.1" -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:72.0) Gecko/20100101 Firefox/72.0" -e '/',~,.txt,.db,.bak,.js,.php,.bak,.txt,.asp,.aspx,.jsp,.html,.zip,.jar,.sql,.json,.old,.gz,.shtml,.log,.swp,.yaml,.yml,.config,.save,.rsa,.ppk -recursion -recursion-depth 2 -maxtime-job 500 -t 100 -ac -o fuzz.temp
-	cat fuzz.temp | jq '[.results[]|{status: .status, length: .length, url: .url}]' | grep -oP "status\":\s(\d{3})|length\":\s(\d{1,7})|url\":\s\"(http[s]?:\/\/.*?)\"" | paste -d' ' - - - | awk '{print $2" "$4" "$6}' | sed 's/\"//g' > fuzz-$domain.txt
+		cat fuzz.temp | jq '[.results[]|{status: .status, length: .length, url: .url}]' | grep -oP "status\":\s(\d{3})|length\":\s(\d{1,7})|url\":\s\"(http[s]?:\/\/.*?)\"" | paste -d' ' - - - | awk '{print $2" "$4" "$6}' | sed 's/\"//g' > fuzz-$domain.txt
 	fi
 }
 
@@ -40,7 +40,7 @@ startfuzz() {
 		echo "Usage: startfuzz https://example.com"
 	else
 		domain=$(echo $1 | unfurl -u domain)
-		python3 $HOME/tools/dirsearch/dirsearch.py -u $1 -E -t 50 | tee diresearch-$domain.txt
+		python3 $HOME/tools/dirsearch/dirsearch.py -u $1 -E -t 300 | tee diresearch-$domain.txt
 	fi
 }
 
@@ -72,8 +72,8 @@ wordlist() {
 			python3 $HOME/tools/bugfinder/cwff/cwff.py $domain --subdomains --recursive --connected-websites --juicy-files --use-filter-model -o cwff_wordlist-$domain
 		fi
 		cat wordlistgen-$domain.txt cwff_wordlist-$domain/endpoints.txt | sort -u > wordlist.txt
-	fi
-}
+		fi
+	}
 
 # Custom Wordlist
 wordlisthosts() {
@@ -94,8 +94,8 @@ paramlist() {
 			python3 $HOME/tools/bugfinder/cwff/cwff.py $domain --subdomains --recursive --connected-websites --juicy-files --use-filter-model -o cwff_wordlist-$domain
 		fi
 		cat param-$domain.txt cwff_wordlist-$domain/parameters.txt | sort -u > params.txt
-	fi
-}
+		fi
+	}
 
 paramlisthosts() { 
 	if [[ -z $1 ]]; then
@@ -162,11 +162,11 @@ gauq() {
 		echo "Usage: gauq example.com"
 	else
 		gau $1 -subs | \
-		grep $1 | \
-		grep "=" | \
-		qsreplace -a | \
-		anti-burl | \
-		awk '{print $4}'
+			grep $1 | \
+			grep "=" | \
+			qsreplace -a | \
+			anti-burl | \
+			awk '{print $4}'
 	fi
 }
 
@@ -200,7 +200,7 @@ bxss_gau() {
 	else
 		BLIND="https://sag.xss.ht"
 		gauq $1 | egrep -iv ".(jpg|jpeg|gif|css|tif|tiff|png|ttf|woff|woff2|ico|pdf|svg|txt|js)" | grep -Eo "(http|https)://[a-zA-Z0-9./?=_-]*" | \
-		dalfox pipe -b $BLIND -o bxssgau_result.txt
+			dalfox pipe -b $BLIND -o bxssgau_result.txt
 	fi
 }
 
@@ -243,3 +243,10 @@ gfall() {
 gfsecrets() {
 	for i in `gf -list`; do [[ ${i} =~ "_secrets"* ]] && gf ${i}; done
 }
+
+
+send-to-burp() {
+	cat $1 | parallel -j 200 curl -L -o /dev/null {} -x 127.0.0.1:8080 -k -s
+}
+
+alias dirsearch='$HOME/tools/dirsearch/dirsearch.py -e php,asp,js,aspx,jsp,py,txt,conf,config,bak,backup,swp,old,db,sql -t 300 -u'
