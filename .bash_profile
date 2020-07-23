@@ -4,7 +4,8 @@ vhost() {
 		echo "Usage: vhost https://example.com"
 	else
 		domain=$(echo $1 | unfurl -u domain)
-		ffuf -mc all -c -u $1 -H "Host: FUZZ.$domain" -w $HOME/tools/wordlists/vhost.txt -ac -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:72.0) Gecko/20100101 Firefox/72.0" -t 100 | tee vhost-$domain.txt
+		root=$(echo $1 | unfurl -u format "%S%r")
+		ffuf -mc all -c -u $1 -H "Host: FUZZ.$domain" -w $HOME/tools/wordlists/vhost.txt -ac -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:72.0) Gecko/20100101 Firefox/72.0" -t 100 | tee vhost-$root.txt
 	fi
 }
 
@@ -13,7 +14,8 @@ vhost1() {
 		echo "Usage: vhost1 https://example.com"
 	else
 		domain=$(echo $1 | unfurl -u domain)
-		ffuf -mc all -c -u $1 -H "Host: FUZZ" -w $HOME/tools/wordlists/vhost.txt -ac -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:72.0) Gecko/20100101 Firefox/72.0" -t 100 | tee vhost-$domain.txt
+		root=$(echo $1 | unfurl -u format "%S%r")
+		ffuf -mc all -c -u $1 -H "Host: FUZZ" -w $HOME/tools/wordlists/vhost.txt -ac -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:72.0) Gecko/20100101 Firefox/72.0" -t 100 | tee vhost-$root.txt
 	fi
 }
 #Content Discovery
@@ -22,8 +24,9 @@ fuzz() {
 		echo "Usage: fuzz https://example.com wordlist"
 	else
 		domain=$(echo $1 | unfurl -u domain)
+		root=$(echo $1 | unfurl -u format "%S%r")
 		ffuf -c -w $2 -u $1/FUZZ -mc 200,204,301,302,307,401,403,500,405 -H "X-Forwarded-For: 127.0.0.1" -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:72.0) Gecko/20100101 Firefox/72.0" -e '/',~,.txt,.db,.bak,.js,.php,.bak,.txt,.asp,.aspx,.jsp,.html,.zip,.jar,.sql,.json,.old,.gz,.shtml,.log,.swp,.yaml,.yml,.config,.save,.rsa,.ppk -recursion -recursion-depth 2 -maxtime-job 500 -t 100 -ac -o fuzz.temp
-		cat fuzz.temp | jq '[.results[]|{status: .status, length: .length, url: .url}]' | grep -oP "status\":\s(\d{3})|length\":\s(\d{1,7})|url\":\s\"(http[s]?:\/\/.*?)\"" | paste -d' ' - - - | awk '{print $2" "$4" "$6}' | sed 's/\"//g' > fuzz-$domain.txt
+		cat fuzz.temp | jq '[.results[]|{status: .status, length: .length, url: .url}]' | grep -oP "status\":\s(\d{3})|length\":\s(\d{1,7})|url\":\s\"(http[s]?:\/\/.*?)\"" | paste -d' ' - - - | awk '{print $2" "$4" "$6}' | sed 's/\"//g' > fuzz-$root.txt
 	fi
 }
 
@@ -40,7 +43,8 @@ startfuzz() {
 		echo "Usage: startfuzz https://example.com"
 	else
 		domain=$(echo $1 | unfurl -u domain)
-		python3 $HOME/tools/dirsearch/dirsearch.py -u $1 -E -t 300 | tee diresearch-$domain.txt
+		root=$(echo $1 | unfurl -u format "%S%r")
+		python3 $HOME/tools/dirsearch/dirsearch.py -u $1 -E -t 300 | tee diresearch-$root.txt
 	fi
 }
 
@@ -49,7 +53,8 @@ blc() {
 		echo "Usage: blc https://example.com"
 	else
 		domain=$(echo $1 | unfurl -u domain)
-		blc $1 | sort -u | grep "BROKEN" | tee brokenlinks-$domain.txt
+		root=$(echo $1 | unfurl -u format "%S%r")
+		blc $1 | sort -u | grep "BROKEN" | tee brokenlinks-$root.txt
 	fi
 }
 
@@ -67,11 +72,12 @@ wordlist() {
 		echo "Usage: wordlist example.com"
 	else
 		domain=$(echo $1 | unfurl -u domain)
-		echo $domain | gau | wordlistgen -qv | sort -u > wordlistgen-$domain.txt
-		if ! [ -e cwff_wordlist-$domain ]; then
-			python3 $HOME/tools/bugfinder/cwff/cwff.py $domain --subdomains --recursive --connected-websites --juicy-files --use-filter-model -o cwff_wordlist-$domain
+		root=$(echo $1 | unfurl -u format "%S%r")
+		echo $domain | gau | wordlistgen -qv | sort -u > wordlistgen-$root.txt
+		if ! [ -e cwff_wordlist-$root ]; then
+			python3 $HOME/tools/bugfinder/cwff/cwff.py $domain --subdomains --recursive --connected-websites --juicy-files --use-filter-model -o cwff_wordlist-$root
 		fi
-		cat wordlistgen-$domain.txt cwff_wordlist-$domain/endpoints.txt | sort -u > wordlist.txt
+		cat wordlistgen-$root.txt cwff_wordlist-$root/endpoints.txt | sort -u > wordlist-$root.txt
 		fi
 	}
 
@@ -89,11 +95,12 @@ paramlist() {
 		echo "Usage: paramlist example.com"
 	else
 		domain=$(echo $1 | unfurl -u domain)
-		echo $1 | gau | grep $domain | grep "?" | unfurl keys | sort -u | tee param-$domain.txt
-		if ! [ -e cwff_wordlist-$domain ]; then
-			python3 $HOME/tools/bugfinder/cwff/cwff.py $domain --subdomains --recursive --connected-websites --juicy-files --use-filter-model -o cwff_wordlist-$domain
+		root=$(echo $1 | unfurl -u format "%S%r")
+		echo $1 | gau | grep $domain | grep "?" | unfurl keys | sort -u | tee param-$root.txt
+		if ! [ -e cwff_wordlist-$root ]; then
+			python3 $HOME/tools/bugfinder/cwff/cwff.py $domain --subdomains --recursive --connected-websites --juicy-files --use-filter-model -o cwff_wordlist-$root
 		fi
-		cat param-$domain.txt cwff_wordlist-$domain/parameters.txt | sort -u > params.txt
+		cat param-$root.txt cwff_wordlist-$root/parameters.txt | sort -u > params-$root.txt
 		fi
 	}
 
@@ -127,17 +134,18 @@ spider() {
 		echo "Usage: spider example.com"
 	else
 		domain=$(echo $1 | unfurl -u domain)
+		root=$(echo $1 | unfurl -u format "%S%r")
 		echo -e "\n\e[36m[\e[32m+\e[36m]\e[92m Starting Paramspider\e[0m\n";
-		paramspi $1; cat output/$1.txt | grep $1 | anti-burl | awk '{print $4}' | tee paramspider-$domain.txt
+		paramspi $1; cat output/$1.txt | grep $1 | anti-burl | awk '{print $4}' | tee paramspider-$root.txt
 		rm -rf output/
 		echo -e "\n\e[36m[\e[32m+\e[36m]\e[92m Starting hakrawler\e[0m\n";
-		hak $1 | tee hakrawler-$domain.txt
+		hak $1 | tee hakrawler-$root.txt
 		echo -e "\n\e[36m[\e[32m+\e[36m]\e[92m Starting gospider \e[0m\n";
-		gospi $1 | tee gospider-$domain.txt
+		gospi $1 | tee gospider-$root.txt
 		echo -e "\n\e[36m[\e[32m+\e[36m]\e[92m Started gau\e[0m\n";
-		gauq $1 | tee gau-$domain.txt
-		cat paramspider-$domain.txt hakrawler-$domain.txt gospider-$domain.txt gau-$domain.txt | sort -u | qsreplace FUZZ > spiderlistFuzz-$domain.txt
-		cat paramspider-$domain.txt hakrawler-$domain.txt gospider-$domain.txt gau-$domain.txt | sort -u > spiderlist-$domain.txt
+		gauq $1 | tee gau-$root.txt
+		cat paramspider-$root.txt hakrawler-$root.txt gospider-$root.txt gau-$root.txt | sort -u | qsreplace FUZZ > spiderlistFuzz-$root.txt
+		cat paramspider-$root.txt hakrawler-$root.txt gospider-$root.txt gau-$root.txt | sort -u > spiderlist-$root.txt
 	fi
 }
 
@@ -190,7 +198,8 @@ bxss_hak() {
 	if [[ -z $1 ]]; then
 		echo "Usage: bxss_hak example.com"
 	else
-		hak $1 | egrep -iv ".(jpg|jpeg|gif|css|tif|tiff|png|ttf|woff|woff2|ico|pdf|svg|txt|js)" | grep -Eo "(http|https)://[a-zA-Z0-9./?=_-]*" | dalfox pipe -b https://sag.xss.ht -o bxsshak_result.txt
+		root=$(echo $1 | unfurl -u format "%S%r")
+		hak $1 | egrep -iv ".(jpg|jpeg|gif|css|tif|tiff|png|ttf|woff|woff2|ico|pdf|svg|txt|js)" | grep -Eo "(http|https)://[a-zA-Z0-9./?=_-]*" | dalfox pipe -b https://sag.xss.ht -o bxsshak-"$root"_result.txt
 	fi
 }
 
@@ -199,8 +208,9 @@ bxss_gau() {
 		echo "Usage: bxss_gau example.com"
 	else
 		BLIND="https://sag.xss.ht"
+		root=$(echo $1 | unfurl -u format "%S%r")
 		gauq $1 | egrep -iv ".(jpg|jpeg|gif|css|tif|tiff|png|ttf|woff|woff2|ico|pdf|svg|txt|js)" | grep -Eo "(http|https)://[a-zA-Z0-9./?=_-]*" | \
-			dalfox pipe -b $BLIND -o bxssgau_result.txt
+			dalfox pipe -b $BLIND -o bxssgau-"$root"_result.txt
 	fi
 }
 
@@ -209,7 +219,8 @@ bxss_go() {
 		echo "Usage: bxss_go example.com"
 	else
 		BLIND="https://sag.xss.ht"
-		gospi $1 | egrep -iv ".(jpg|jpeg|gif|css|tif|tiff|png|ttf|woff|woff2|ico|pdf|svg|txt|js)" | dalfox pipe -b $BLIND -o bxssgo_result.txt
+		root=$(echo $1 | unfurl -u format "%S%r")
+		gospi $1 | egrep -iv ".(jpg|jpeg|gif|css|tif|tiff|png|ttf|woff|woff2|ico|pdf|svg|txt|js)" | dalfox pipe -b $BLIND -o bxssgo-"$root"_result.txt
 	fi
 }
 
@@ -226,16 +237,17 @@ gfall() {
 	if [[ -z $1 ]]; then
 		echo "Usage: gfall spiderlist.txt"
 	else
-		mkdir -p gf_results
-		cat $1 | gf redirect > gf_results/redirect.txt
-		cat $1 | gf ssrf > gf_results/ssrf.txt
-		cat $1 | gf rce > gf_results/rce.txt
-		cat $1 | gf idor > gf_results/idor.txt
-		cat $1 | gf sqli > gf_results/sqli.txt
-		cat $1 | gf lfi > gf_results/lfi.txt
-		cat $1 | gf ssti > gf_results/ssti.txt
-		cat $1 | gf debug_logic > gf_results/debug_logic.txt
-		cat $1 | gf interestingsubs > gf_results/interestingsubs.txt
+		root=$(echo $1 | unfurl -u format "%S%r")
+		mkdir -p gf-"$root"_results
+		cat $1 | gf redirect > gf-"$root"_results/redirect.txt
+		cat $1 | gf ssrf > gf-"$root"_results/ssrf.txt
+		cat $1 | gf rce > gf-"$root"_results/rce.txt
+		cat $1 | gf idor > gf-"$root"_results/idor.txt
+		cat $1 | gf sqli > gf-"$root"_results/sqli.txt
+		cat $1 | gf lfi > gf-"$root"_results/lfi.txt
+		cat $1 | gf ssti > gf-"$root"_results/ssti.txt
+		cat $1 | gf debug_logic > gf-"$root"_results/debug_logic.txt
+		cat $1 | gf interestingsubs > gf-"$root"_results/interestingsubs.txt
 	fi
 }
 
@@ -246,11 +258,11 @@ gfsecrets() {
 
 
 send-to-burp() {
-	if [[ -z $1 ]]; then
-		echo "Usage: send-to-burp spiderlist.txt"
-	else
-		cat $1 | parallel -j 200 curl -L -o /dev/null {} -x 127.0.0.1:8080 -k -s
-	fi
+if [[ -z $1 ]]; then
+	echo "Usage: send-to-burp spiderlist.txt"
+else
+	cat $1 | parallel -j 200 curl -L -o /dev/null {} -x 127.0.0.1:8080 -k -s
+fi
 }
 
 url(){
@@ -258,8 +270,18 @@ url(){
 		echo "Usage: url example.com"
 	else
 		domain=$(echo $1 | unfurl -u domain)
-		gron "https://urlscan.io/api/v1/search/?q=domain:$domain"  | grep 'url' | gron --ungron | jq
+		root=$(echo $1 | unfurl -u format "%S%r")
+		gron "https://urlscan.io/api/v1/search/?q=domain:$domain"  | grep 'url' | gron --ungron | jq | tee url-$root.txt
 	fi
 }
 
 alias dirsearch='$HOME/tools/dirsearch/dirsearch.py -e php,asp,js,aspx,jsp,py,txt,conf,config,bak,backup,swp,old,db,sql -t 300 -u'
+
+tnotify(){
+	# Follow this to find your token and chatid
+	# https://medium.com/@ManHay_Hong/how-to-create-a-telegram-bot-and-send-messages-with-python-4cf314d9fa3e
+	message=$1
+	token="1107080140:AAFtwv9x85P8l6iox1WnC0baWBsbmA9dFKA"
+	chatid="752772317"
+	curl -s -X POST https://api.telegram.org/bot$token/sendMessage -d chat_id=$chatid -d text="$message" >/dev/null
+}
