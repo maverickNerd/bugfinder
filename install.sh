@@ -219,6 +219,10 @@ golangTools() {
 	echo -e "[$GREEN+$RESET] Installing wordlistgen"
 	go get -u github.com/ameenmaali/wordlistgen
 	echo -e "[$GREEN+$RESET] Done."
+
+	echo -e "[$GREEN+$RESET] Installing gron"
+	go get -u github.com/tomnomnom/gron
+	echo -e "[$GREEN+$RESET] Done."
 }
 
 : 'Additional tools'

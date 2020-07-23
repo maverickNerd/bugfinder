@@ -246,7 +246,20 @@ gfsecrets() {
 
 
 send-to-burp() {
-	cat $1 | parallel -j 200 curl -L -o /dev/null {} -x 127.0.0.1:8080 -k -s
+	if [[ -z $1 ]]; then
+		echo "Usage: send-to-burp spiderlist.txt"
+	else
+		cat $1 | parallel -j 200 curl -L -o /dev/null {} -x 127.0.0.1:8080 -k -s
+	fi
+}
+
+url(){
+	if [[ -z $1 ]]; then
+		echo "Usage: url example.com"
+	else
+		domain=$(echo $1 | unfurl -u domain)
+		gron "https://urlscan.io/api/v1/search/?q=domain:$domain"  | grep 'url' | gron --ungron | jq
+	fi
 }
 
 alias dirsearch='$HOME/tools/dirsearch/dirsearch.py -e php,asp,js,aspx,jsp,py,txt,conf,config,bak,backup,swp,old,db,sql -t 300 -u'
