@@ -77,15 +77,16 @@ jsscan() {
 # Custom Wordlist
 wordlist() {
 	if [[ -z $1 ]]; then
-		echo "Usage: wordlist example.com"
+		echo "Usage: wordlist example.com spiderlist"
 	else
 		domain=$(echo $1 | unfurl -u domain)
 		root=$(echo $1 | unfurl -u format "%S%r")
 		echo $domain | gau | wordlistgen -qv | sort -u > wordlistgen-$root.txt
+		cat $2 | unfurl paths | tok | sort -u > unfurl_wordlist-$root.txt
 		if ! [ -e cwff_wordlist-$root ]; then
 			python3 $HOME/tools/bugfinder/cwff/cwff.py $domain --subdomains --recursive --connected-websites --juicy-files --use-filter-model -o cwff_wordlist-$root
 		fi
-		cat wordlistgen-$root.txt cwff_wordlist-$root/endpoints.txt | sort -u > wordlist-$root.txt
+		cat wordlistgen-$root.txt unfurl_wordlist-$root.txt cwff_wordlist-$root/endpoints.txt | sort -u > wordlist-$root.txt
 		fi
 	}
 

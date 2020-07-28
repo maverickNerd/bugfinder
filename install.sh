@@ -223,6 +223,10 @@ golangTools() {
 	echo -e "[$GREEN+$RESET] Installing gron"
 	go get -u github.com/tomnomnom/gron
 	echo -e "[$GREEN+$RESET] Done."
+
+	echo -e "[$GREEN+$RESET] Installing gron"
+	go get github.com/tomnomnom/hacks/tok
+	echo -e "[$GREEN+$RESET] Done."
 }
 
 : 'Additional tools'
