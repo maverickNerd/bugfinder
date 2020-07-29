@@ -270,7 +270,7 @@ send-to-burp() {
 if [[ -z $1 ]]; then
 	echo "Usage: send-to-burp spiderlist.txt"
 else
-	cat $1 | parallel -j 200 curl -L -o /dev/null {} -x 127.0.0.1:8080 -k -s
+	cat $1 | parallel -j 200 curl -L -o /dev/null {} -x 127.0.0.1:8082 -k -s
 fi
 }
 
