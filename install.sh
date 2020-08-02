@@ -504,6 +504,8 @@ additionalTools() {
 		git clone https://github.com/maverickNerd/bugfinder.git
 		sudo mv ~/.bash_profile ~/.bash_profile.orig
 		sudo cp $HOME/tools/bugfinder/.bash_profile ~/.bash_profile
+		cd $HOME/tools/bugfinder/cwff || return
+		pip install -r requirements.txt
 		echo -e "[$GREEN+$RESET] Done."
 	fi
 
