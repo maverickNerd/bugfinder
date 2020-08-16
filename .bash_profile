@@ -280,7 +280,25 @@ url(){
 	else
 		domain=$(echo $1 | unfurl -u domain)
 		root=$(echo $1 | unfurl -u format "%S%r")
-		gron "https://urlscan.io/api/v1/search/?q=domain:$domain"  | grep 'url' | gron --ungron | jq | tee url-$root.txt
+		gron "https://urlscan.io/api/v1/search/?q=domain:$domain"  | grep 'url' | gron --ungron | jq | tee allurl.txt
+		gron "https://otx.alienvault.com/otxapi/indicator/hostname/url_list/$domain?limit=100&page=1" | grep "\burl\b" | gron --ungron | jq | grep '\"url\"' | awk -F "\"" '{print $4}' | tee -a allurl.txt
+		cat allurl.txt | sort -u > url-$root.txt
+		rm allurl.txt
+	fi
+}
+
+urlall(){
+	if [[ -z $1 ]]; then
+		echo "Usage: url hosts.txt"
+	else
+		for target in $(cat $1);do
+			domain=$(echo $target | unfurl -u domain)
+			root=$(echo $target | unfurl -u format "%S%r")
+			gron "https://urlscan.io/api/v1/search/?q=domain:$domain"  | grep 'url' | gron --ungron | jq | tee allurl.txt
+			gron "https://otx.alienvault.com/otxapi/indicator/hostname/url_list/$domain?limit=100&page=1" | grep "\burl\b" | gron --ungron | jq | grep '\"url\"' | awk -F "\"" '{print $4}' | tee -a allurl.txt
+			cat allurl.txt | sort -u >> url-$root.txt
+			rm allurl.txt
+		done
 	fi
 }
 
