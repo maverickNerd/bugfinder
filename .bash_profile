@@ -33,8 +33,7 @@ fuzz() {
 	else
 		domain=$(echo $1 | unfurl -u domain)
 		root=$(echo $1 | unfurl -u format "%S%r")
-		ffuf -c -w $2 -u $1 -mc 200,204,301,302,307,401,403,500,405 -H "X-Forwarded-For: 127.0.0.1" -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:72.0) Gecko/20100101 Firefox/72.0" -e '/',~,.txt,.db,.bak,.js,.php,.bak,.txt,.asp,.aspx,.jsp,.html,.zip,.jar,.sql,.json,.old,.gz,.shtml,.log,.swp,.yaml,.yml,.config,.save,.rsa,.ppk -recursion -recursion-depth 2 -maxtime-job 500 -t 100 -ac -o fuzz.temp
-		cat fuzz.temp | jq '[.results[]|{status: .status, length: .length, url: .url}]' | grep -oP "status\":\s(\d{3})|length\":\s(\d{1,7})|url\":\s\"(http[s]?:\/\/.*?)\"" | paste -d' ' - - - | awk '{print $2" "$4" "$6}' | sed 's/\"//g' > fuzz-$root.txt
+		ffuf -c -w $2 -u $1 -H "X-Forwarded-For: 127.0.0.1" -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:72.0) Gecko/20100101 Firefox/72.0" -e /,~,.txt,.db,.bak,.js,.php,.bak,.txt,.asp,.aspx,.jsp,.html,.zip,.jar,.json,.old,.gz,.shtml,.log,.swp,.yaml,.yml,.config,.save,.rsa,.ppk,.sql -recursion -recursion-depth 2 -t 100 -ac -o fuzz-"$root".html -of html
 	fi
 }
 
@@ -42,8 +41,7 @@ fuzzall() {
 	if [[ -z $1 ]]; then
 		echo "Usage: fuzzall hosts.txt wordlist"
 	else
-		ffuf -c -w "$1:DOMAIN" -w $2 -u DOMAIN/FUZZ -mc 200,204,301,302,307,401,403,500,405 -H "X-Forwarded-For: 127.0.0.1" -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:72.0) Gecko/20100101 Firefox/72.0" -e '/',~,.txt,.db,.bak,.js,.php,.bak,.txt,.asp,.aspx,.jsp,.html,.zip,.jar,.sql,.json,.old,.gz,.shtml,.log,.swp,.yaml,.yml,.config,.save,.rsa,.ppk -recursion -recursion-depth 2 -maxtime-job 500 -t 100 -o fuzzall.temp
-		cat fuzzall.temp | jq '[.results[]|{status: .status, length: .length, url: .url}]' | grep -oP "status\":\s(\d{3})|length\":\s(\d{1,7})|url\":\s\"(http[s]?:\/\/.*?)\"" | paste -d' ' - - - | awk '{print $2" "$4" "$6}' | sed 's/\"//g' > fuzz_all.txt
+		cat $1 | xargs -P10 -I {} sh -c 'url="{}"; ffuf -u "{}/FUZZ" -w $2 -mc all -c -H "X-Forwarded-For: 127.0.0.1" -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:72.0) Gecko/20100101 Firefox/72.0" -ac -o ${url##*/}-${url%%:*}.html -t 50 -e /,~,.txt,.db,.bak,.js,.php,.bak,.txt,.asp,.aspx,.jsp,.html,.zip,.jar,.sql,.json,.old,.gz,.shtml,.log,.swp,.yaml,.yml,.config,.save,.rsa,.ppk -recursion -recursion-depth 2 -maxtime-job 500 -of html'
 	fi
 }
 startfuzz() {
@@ -77,16 +75,17 @@ jsscan() {
 # Custom Wordlist
 wordlist() {
 	if [[ -z $1 ]]; then
-		echo "Usage: wordlist example.com spiderlist"
+		echo "Usage: wordlist example.com spider.txt subdomain.txt"
 	else
 		domain=$(echo $1 | unfurl -u domain)
 		root=$(echo $1 | unfurl -u format "%S%r")
 		echo $domain | gau | wordlistgen -qv | sort -u > wordlistgen-$root.txt
 		cat $2 | unfurl paths | tok | sort -u > unfurl_wordlist-$root.txt
+		cat $3 | xargs -n1 -i{} curl  -s "https://otx.alienvault.com/otxapi/indicator/hostname/url_list/{}?limit=100&page=1"|jq '.url_list[].url'|sed 's/"//g'|unfurl paths| sed 's/^.//' | tok > otx_wordlist-$root.txt
 		if ! [ -e cwff_wordlist-$root ]; then
 			python3 $HOME/tools/bugfinder/cwff/cwff.py $domain --subdomains --recursive --connected-websites --juicy-files --use-filter-model -o cwff_wordlist-$root
 		fi
-		cat wordlistgen-$root.txt unfurl_wordlist-$root.txt cwff_wordlist-$root/endpoints.txt | sort -u > wordlist-$root.txt
+		cat wordlistgen-$root.txt unfurl_wordlist-$root.txt otx_wordlist-$root.txt cwff_wordlist-$root/endpoints.txt | sort -u > wordlist-$root.txt
 		fi
 	}
 
