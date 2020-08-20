@@ -301,6 +301,15 @@ additionalTools() {
 		echo -e "[$GREEN+$RESET] Done."
 	fi
 
+	echo -e "[$GREEN+$RESET] Installing Parth (Vulnerable Parameter Scanner).."
+	if [ -e "$HOME"/tools/Parth/parth.py ]; then
+		echo -e "[$GREEN+$RESET] Already installed."
+	else
+		cd "$HOME"/tools/ || return
+		git clone https://github.com/s0md3v/Parth.git
+		echo -e "[$GREEN+$RESET] Done."
+	fi
+
 	echo -e "[$GREEN+$RESET] Installing Dnsgen .."
 	if [ -e "$HOME"/tools/dnsgen/setup.py ]; then
 		echo -e "[$GREEN+$RESET] Already installed."
@@ -443,6 +452,15 @@ additionalTools() {
 		wget https://raw.githubusercontent.com/m4ll0k/Bug-Bounty-Toolz/master/getjswords.py
 		echo -e "[$GREEN+$RESET] Done."
 	fi
+
+	echo -e "[$GREEN+$RESET] Installing jsbeautify.py .."
+	if [ -e "$HOME"/tools/jsbeautify.py ]; then
+		echo -e "[$GREEN+$RESET] Already installed."
+	else
+		cd $HOME/tools || return
+		wget https://raw.githubusercontent.com/m4ll0k/Bug-Bounty-Toolz/master/jsbeautify.py
+		echo -e "[$GREEN+$RESET] Done."
+	fi
 	
 	echo -e "[$GREEN+$RESET] Installing ParamSpider .."
 	if [ -e "$HOME"/tools/ParamSpider ]; then
@@ -515,7 +533,6 @@ additionalTools() {
 	wget https://gist.githubusercontent.com/maverickNerd/2d0de5d547a266be039deff5686eca03/raw/003d9797cf324082c3fe6380ccdc7aa6577086dd/Amass%2520config.ini -O config.ini
 	wget https://gist.githubusercontent.com/maverickNerd/c9a008908260ed3104fa3cf3af641571/raw/fcff4cb8f00d2a1760a69fe4b1718d42d93d6912/Subfinder%2520config.yaml -O config.yaml
 	echo -e "[$GREEN+$RESET] Done."
-		
 }
 
 : 'Dashboard setup'

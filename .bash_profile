@@ -66,7 +66,7 @@ blc() {
 
 jsscan() {
 	if [[ -z $1 ]]; then
-		echo "Usage: jsscan hosts.txt outfile.txt"
+		echo "Usage: jsscan hosts.txt outdir"
 	else
 		$HOME/tools/jsscan/jsscan.sh -l $1 -esmw -o $2
 	fi
