@@ -462,6 +462,15 @@ additionalTools() {
 		echo -e "[$GREEN+$RESET] Done."
 	fi
 	
+	echo -e "[$GREEN+$RESET] Installing jsbeautify.py .."
+	if [ -e "$HOME"/tools/ssrf.py ]; then
+		echo -e "[$GREEN+$RESET] Already installed."
+	else
+		cd $HOME/tools || return
+		wget https://raw.githubusercontent.com/m4ll0k/Bug-Bounty-Toolz/master/ssrf.py
+		echo -e "[$GREEN+$RESET] Done."
+	fi
+
 	echo -e "[$GREEN+$RESET] Installing ParamSpider .."
 	if [ -e "$HOME"/tools/ParamSpider ]; then
 		echo -e "[$GREEN+$RESET] Already installed."
