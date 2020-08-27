@@ -35,7 +35,29 @@ basicRequirements() {
 	mkdir -p "$HOME"/go/bin
 	mkdir -p "$HOME"/go/pkg
 	sudo chmod u+w .
-	echo -e "[$GREEN+$RESET] Done."
+	echo -e "[$GREEN+$RESET] Installing bugfinder and Configuring Environment .."
+    if [ -e "$HOME"/tools/bugfinder ]; then
+        echo -e "[$GREEN+$RESET] Already installed."
+    else
+        cd $HOME/tools || return
+        git clone https://github.com/maverickNerd/bugfinder.git
+        sudo mv ~/.bash_profile ~/.bash_profile.orig
+        sudo cp $HOME/tools/bugfinder/.bash_profile ~/.bash_profile
+        cd $HOME/tools/bugfinder/cwff || return
+        pip install -r requirements.txt
+        sudo cp -r $HOME/tools/bugfinder/.gitconfig ~/.gitconfig
+        sudo cp -r $HOME/tools/bugfinder/.git-credentials ~/.git-credentials
+        sudo cp $HOME/tools/bugfinder/.bashrc ~/.bashrc
+        sudo cp -r $HOME/tools/bugfinder/.vim ~/.vim
+        sudo cp $HOME/tools/bugfinder/.vimrc ~/.vimrc
+        sudo cp $HOME/tools/bugfinder/vimprev /usr/bin/vimprev
+        chmod +x /usr/bin/vimprev
+        mkdir -p $HOME/.vim/bundle
+        cd $HOME/.vim/bundle
+        git clone git://github.com/VundleVim/Vundle.vim.git
+        vim +PluginInstall +qall
+    fi
+    echo -e "[$GREEN+$RESET] Done."
 }
 
 : 'Golang initials'
@@ -226,6 +248,10 @@ golangTools() {
 
 	echo -e "[$GREEN+$RESET] Installing gron"
 	go get github.com/tomnomnom/hacks/tok
+	echo -e "[$GREEN+$RESET] Done."
+
+	echo -e "[$GREEN+$RESET] Installing slackcat"
+	go get github.com/dwisiswant0/slackcat
 	echo -e "[$GREEN+$RESET] Done."
 }
 
@@ -523,25 +549,13 @@ additionalTools() {
 	sudo npm install broken-link-checker -g
 	echo -e "[$GREEN+$RESET] Done."
 
-	echo -e "[$GREEN+$RESET] Installing bugfinder .."
-	if [ -e "$HOME"/tools/bugfinder ]; then
-		echo -e "[$GREEN+$RESET] Already installed."
-	else
-		cd $HOME/tools || return
-		git clone https://github.com/maverickNerd/bugfinder.git
-		sudo mv ~/.bash_profile ~/.bash_profile.orig
-		sudo cp $HOME/tools/bugfinder/.bash_profile ~/.bash_profile
-		cd $HOME/tools/bugfinder/cwff || return
-		pip install -r requirements.txt
-		echo -e "[$GREEN+$RESET] Done."
-	fi
-
 	echo -e "[$GREEN+$RESET] Installing Some Configs .."
 	cd $HOME/ReconPi/configs || return
 	wget https://gist.githubusercontent.com/maverickNerd/b4b4e5f643bd146b01093bb5ed0d649f/raw/ede36414d66d7ad0a501c4384602cd46ae829b4d/token.txt -O tokens.txt
 	wget https://gist.githubusercontent.com/maverickNerd/2d0de5d547a266be039deff5686eca03/raw/003d9797cf324082c3fe6380ccdc7aa6577086dd/Amass%2520config.ini -O config.ini
 	wget https://gist.githubusercontent.com/maverickNerd/c9a008908260ed3104fa3cf3af641571/raw/fcff4cb8f00d2a1760a69fe4b1718d42d93d6912/Subfinder%2520config.yaml -O config.yaml
 	echo -e "[$GREEN+$RESET] Done."
+
 }
 
 : 'Dashboard setup'

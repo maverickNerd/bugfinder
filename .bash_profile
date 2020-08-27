@@ -301,6 +301,14 @@ urlall(){
 	fi
 }
 
+exploit(){
+    if [[ -z $1 ]]; then
+        echo "Usage: exploit example.com"
+    else
+        $HOME/tools/bugfinder/exploit.sh $1
+    fi
+}
+
 alias dirsearch='$HOME/tools/dirsearch/dirsearch.py -e php,asp,js,aspx,jsp,py,txt,conf,config,bak,backup,swp,old,db,sql -t 300 -u'
 
 tnotify(){
