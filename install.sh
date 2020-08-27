@@ -43,10 +43,9 @@ basicRequirements() {
         git clone https://github.com/maverickNerd/bugfinder.git
         sudo mv ~/.bash_profile ~/.bash_profile.orig
         sudo cp $HOME/tools/bugfinder/.bash_profile ~/.bash_profile
-        cd $HOME/tools/bugfinder/cwff || return
-        pip install -r requirements.txt
-        sudo cp -r $HOME/tools/bugfinder/.gitconfig ~/.gitconfig
-        sudo cp -r $HOME/tools/bugfinder/.git-credentials ~/.git-credentials
+        pip install -r $HOME/tools/bugfinder/cwff/requirements.txt
+        sudo cp $HOME/tools/bugfinder/.gitconfig ~/.gitconfig
+        sudo cp $HOME/tools/bugfinder/.git-credentials ~/.git-credentials
         sudo cp $HOME/tools/bugfinder/.bashrc ~/.bashrc
         sudo cp -r $HOME/tools/bugfinder/.vim ~/.vim
         sudo cp $HOME/tools/bugfinder/.vimrc ~/.vimrc
