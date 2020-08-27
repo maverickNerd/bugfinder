@@ -20,7 +20,7 @@ basicRequirements() {
 	git clone https://github.com/x1mdev/ReconPi.git
 	sudo apt-get install -y --reinstall build-essential
 	sudo apt install -y python3-pip
-	sudo apt install -y file
+    sudo apt install -y file
 	sudo apt-get install -y dnsutils
 	sudo apt install -y lua5.1 alsa-utils libpq5
 	sudo apt-get autoremove -y
@@ -43,7 +43,7 @@ basicRequirements() {
         git clone https://github.com/maverickNerd/bugfinder.git
         sudo mv ~/.bash_profile ~/.bash_profile.orig
         sudo cp $HOME/tools/bugfinder/.bash_profile ~/.bash_profile
-        pip install -r $HOME/tools/bugfinder/cwff/requirements.txt
+        pip3 install -r $HOME/tools/bugfinder/cwff/requirements.txt
         sudo cp $HOME/tools/bugfinder/.gitconfig ~/.gitconfig
         sudo cp $HOME/tools/bugfinder/.git-credentials ~/.git-credentials
         sudo cp $HOME/tools/bugfinder/.bashrc ~/.bashrc
@@ -447,7 +447,7 @@ additionalTools() {
 	fi
 
 	echo -e "[$GREEN+$RESET] Installing Altdns.."
-	pip install py-altdns
+	pip3 install py-altdns
 	echo -e "[$GREEN+$RESET] Done."
 
 	echo -e "[$GREEN+$RESET] Installing DSSS.."
