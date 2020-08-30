@@ -131,6 +131,7 @@ golangTools() {
 
 	echo -e "[$GREEN+$RESET] Installing gf.."
 	go get -u -v github.com/tomnomnom/gf
+    mkdir -p ~/.gf
 	echo 'source $GOPATH/src/github.com/tomnomnom/gf/gf-completion.bash' >> ~/.bashrc
 	cp $GOPATH/src/github.com/tomnomnom/gf/examples/*.json ~/.gf
 	cd "$HOME"/tools/ || return
