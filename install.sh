@@ -543,7 +543,7 @@ additionalTools() {
 	fi
 
 	echo -e "[$GREEN+$RESET] Installing broken-link-checker .."
-	sudo apt install npm
+	sudo apt install -y npm
 	sudo npm install broken-link-checker -g
 	echo -e "[$GREEN+$RESET] Done."
 
