@@ -549,7 +549,13 @@ additionalTools() {
 	sudo npm install broken-link-checker -g
 	echo -e "[$GREEN+$RESET] Done."
 
-	echo -e "[$GREEN+$RESET] Installing Some Configs .."
+	echo -e "[$GREEN+$RESET] Installing Eyewitness.."
+	cd "$HOME"/tools/ || return
+	git clone https://github.com/FortyNorthSecurity/EyeWitness.git
+	sudo bash "$HOME"/tools/EyeWitness/Python/setup/setup.sh
+	echo -e "[$GREEN+$RESET] Done."
+	
+    echo -e "[$GREEN+$RESET] Installing Some Configs .."
 	cd $HOME/ReconPi/configs || return
 	wget https://gist.githubusercontent.com/maverickNerd/b4b4e5f643bd146b01093bb5ed0d649f/raw/ede36414d66d7ad0a501c4384602cd46ae829b4d/token.txt -O tokens.txt
 	wget https://gist.githubusercontent.com/maverickNerd/2d0de5d547a266be039deff5686eca03/raw/a0f20fca6c58a99c3708d65c1004d2f589534b7d/Amass%2520config.ini -O config.ini
