@@ -48,7 +48,7 @@ subdomain() {
     echo -e "[$GREEN+$RESET] Combining and sorting results.."
     cat $HOME/assets/"$domain"/subdomains/*"$root".txt | sort -u > $HOME/assets/"$domain"/subdomains/subdomains
     echo -e "[$GREEN+$RESET] Resolving subdomains.."
-    wget https://raw.githubusercontent.com/BBerastegui/fresh-dns-servers/master/resolvers.txt -O $HOME/assets/"$domain"/subdomains/resolvers.txt
+    wget https://raw.githubusercontent.com/janmasarik/resolvers/master/resolvers.txt -O $HOME/assets/"$domain"/subdomains/resolvers.txt
     cat $HOME/assets/"$domain"/subdomains/subdomains | sort -u | "$HOME"/go/bin/shuffledns -silent -d "$domain" -r $HOME/assets/"$domain"/subdomains/resolvers.txt > $HOME/assets/"$domain"/subdomains/all_subdomains
     rm $HOME/assets/"$domain"/subdomains/subdomains
 
@@ -395,4 +395,34 @@ tnotify(){
 	token="1107080140:AAFtwv9x85P8l6iox1WnC0baWBsbmA9dFKA"
 	chatid="752772317"
 	curl -s -X POST https://api.telegram.org/bot$token/sendMessage -d chat_id=$chatid -d text="$message" >/dev/null
+}
+
+nucleir() {
+	local TPL="$HOME/nuclei-templates"
+
+	[[ -z "${1}" ]] && { echo "-target/-l ?"; return; }
+	[[ -z "${2}" ]] && { echo "Input target?"; return; }
+
+	local T=""
+
+	for i in `ls -1d ${TPL}/*/`; do
+		if [[ ! "${i}" =~ (brute-force|examples|payloads) ]]; then
+			T+="-t ${i} "
+		fi
+	done
+
+	eval "nuclei -c 200 ${1} ${2} ${T} \
+		-o \"$(basename $2)_nuclei-results.txt\""
+}
+
+fileup() {
+#Upload file on file.io to download and share with ease
+
+	[[ -z "${1}" ]] && { echo "Output zip filename ?"; return; }
+	[[ -z "${2}" ]] && { echo "Path of dir?"; return; }
+zip -r $1.zip $2
+curl -F "file=@$1.zip" https://file.io/?expires=1w >> upload.txt
+rm $1.zip
+echo -e "\n Upload of data completed, Link is valid till 7 days, here is your link: $(cat upload.txt | cut -d '"' -f10)"
+rm upload.txt
 }
