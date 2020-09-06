@@ -17,6 +17,7 @@ basicRequirements() {
 	export LC_ALL=en_US.UTF-8
 	sudo apt-get update -y
 	sudo apt-get install git -y
+    rm -rf $HOME/ReconPi
 	git clone https://github.com/x1mdev/ReconPi.git
 	sudo apt-get install -y --reinstall build-essential
 	sudo apt install -y python3-pip
@@ -551,8 +552,8 @@ additionalTools() {
 	echo -e "[$GREEN+$RESET] Installing Some Configs .."
 	cd $HOME/ReconPi/configs || return
 	wget https://gist.githubusercontent.com/maverickNerd/b4b4e5f643bd146b01093bb5ed0d649f/raw/ede36414d66d7ad0a501c4384602cd46ae829b4d/token.txt -O tokens.txt
-	wget https://gist.githubusercontent.com/maverickNerd/2d0de5d547a266be039deff5686eca03/raw/003d9797cf324082c3fe6380ccdc7aa6577086dd/Amass%2520config.ini -O config.ini
-	wget https://gist.githubusercontent.com/maverickNerd/c9a008908260ed3104fa3cf3af641571/raw/fcff4cb8f00d2a1760a69fe4b1718d42d93d6912/Subfinder%2520config.yaml -O config.yaml
+	wget https://gist.githubusercontent.com/maverickNerd/2d0de5d547a266be039deff5686eca03/raw/a0f20fca6c58a99c3708d65c1004d2f589534b7d/Amass%2520config.ini -O config.ini
+	wget https://gist.githubusercontent.com/maverickNerd/c9a008908260ed3104fa3cf3af641571/raw/73974ca04cc069a6e5b6f1c0390f3ab3455734fb/Subfinder%2520config.yaml -O config.yaml
 	echo -e "[$GREEN+$RESET] Done."
 
 }

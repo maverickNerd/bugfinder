@@ -14,7 +14,8 @@ subdomain() {
     echo -e "[$GREEN+$RESET] Done, next."
 
     echo "[+] Starting Amass"
-    "$HOME"/go/bin/amass enum -d "$domain" -config "$HOME"/ReconPi/configs/config.ini -o $HOME/assets/"$domain"/subdomains/amass_"$root".txt
+    wget https://raw.githubusercontent.com/janmasarik/resolvers/master/resolvers.txt -O $HOME/assets/"$domain"/subdomains/resolvers.txt
+    "$HOME"/go/bin/amass enum -d "$domain" -config "$HOME"/ReconPi/configs/config.ini -rf $HOME/assets/"$domain"/subdomains/resolvers.txt -o $HOME/assets/"$domain"/subdomains/amass_"$root".txt
     echo -e "[$GREEN+$RESET] Done, next."
 
     echo "[+] Starting Findomain"
@@ -48,7 +49,6 @@ subdomain() {
     echo -e "[$GREEN+$RESET] Combining and sorting results.."
     cat $HOME/assets/"$domain"/subdomains/*"$root".txt | sort -u > $HOME/assets/"$domain"/subdomains/subdomains
     echo -e "[$GREEN+$RESET] Resolving subdomains.."
-    wget https://raw.githubusercontent.com/janmasarik/resolvers/master/resolvers.txt -O $HOME/assets/"$domain"/subdomains/resolvers.txt
     cat $HOME/assets/"$domain"/subdomains/subdomains | sort -u | "$HOME"/go/bin/shuffledns -silent -d "$domain" -r $HOME/assets/"$domain"/subdomains/resolvers.txt > $HOME/assets/"$domain"/subdomains/all_subdomains
     rm $HOME/assets/"$domain"/subdomains/subdomains
 
