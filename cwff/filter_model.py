@@ -1,6 +1,6 @@
 # Remove endpoints that ends with the given strings
 # Example:
-exclude_endswith = ["*.jpg", "*.png", "*.ico", "*.pdf", "*.css", "*.gif","*.jpeg","*.css","*.tif","*.tiff","*.ttf","*.woff",".woff2","*.svg","*.txt",]
+exclude_endswith = ["*.jpg", "*.png", "*.ico", "*.pdf", "*.css", "*.gif"]
 #exclude_endswith = []
 ##################################
 # Remove endpoints that contains the given strings in any place
@@ -10,8 +10,8 @@ exclude_contain = []
 ##################################
 # Remove any endpoints that 'match' this regular expressions.
 # Example:
-remove_regex    = ["^(\d*)-(\d*)", "^(\d*)\.html$", "^(\d*)$"]
-# remove_regex    = []
+# remove_regex    = ["^(\d*)-(\d*)", "^(\d*)\.html$", "^(\d*)$"]
+remove_regex    = []
 ##################################
 #extensions filters arranged by category.
 #sheet
@@ -19,9 +19,9 @@ remove_regex    = ["^(\d*)-(\d*)", "^(\d*)\.html$", "^(\d*)$"]
 #image
 #exclude_endswith = ["*.3dm", "*.3ds", "*.max", "*.bmp", "*.dds", "*.gif", "*.jpg", "*.jpeg", "*.png", "*.psd", "*.xcf", "*.tga", "*.thm", "*.tif", "*.tiff", "*.yuv", "*.ai", "*.eps", "*.ps", "*.svg", "*.dwg", "*.dxf", "*.gpx", "*.kml", "*.kmz", "*.webp"]
 #video
-#exclude_endswith = ["*.3g2", "*.3gp", "*.aaf", "*.asf", "*.avchd", "*.avi", "*.drc", "*.flv", "*.m2v", "*.m4p", "*.m4v", "*.mkv", "*.mng", "*.mov", "*.mp2", "*.mp4", "*.mpe", "*.mpeg", "*.mpg", "*.mpv", "*.mxf", "*.nsv", "*.ogg", "*.ogv", "*.ogm", "*.qt", "*.rm", "*.rmvb", "*.roq", "*.srt", "*.svi", "*.vob", "*.webm", "*.wmv", "*.yuv"]
+exclude_endswith = ["*.3g2", "*.3gp", "*.aaf", "*.asf", "*.avchd", "*.avi", "*.drc", "*.flv", "*.m2v", "*.m4p", "*.m4v", "*.mkv", "*.mng", "*.mov", "*.mp2", "*.mp4", "*.mpe", "*.mpeg", "*.mpg", "*.mpv", "*.mxf", "*.nsv", "*.ogg", "*.ogv", "*.ogm", "*.qt", "*.rm", "*.rmvb", "*.roq", "*.srt", "*.svi", "*.vob", "*.webm", "*.wmv", "*.yuv"]
 #audio
-#exclude_endswith = ["*.aac", "*.aiff", "*.ape", "*.au", "*.flac", "*.gsm", "*.it", "*.m3u", "*.m4a", "*.mid", "*.mod", "*.mp3", "*.mpa", "*.pls", "*.ra", "*.s3m", "*.sid", "*.wav", "*.wma", "*.xm"]
+exclude_endswith = ["*.aac", "*.aiff", "*.ape", "*.au", "*.flac", "*.gsm", "*.it", "*.m3u", "*.m4a", "*.mid", "*.mod", "*.mp3", "*.mpa", "*.pls", "*.ra", "*.s3m", "*.sid", "*.wav", "*.wma", "*.xm"]
 #archiv
 #exclude_endswith = ["*.7z", "*.a", "*.apk", "*.ar", "*.bz2", "*.cab", "*.cpio", "*.deb", "*.dmg", "*.egg", "*.gz", "*.iso", "*.jar", "*.lha", "*.mar", "*.pea", "*.rar", "*.rpm", "*.s7z", "*.shar", "*.tar", "*.tbz2", "*.tgz", "*.tlz", "*.war", "*.whl", "*.xpi", "*.zip", "*.zipx", "*.xz", "*.pak"]
 #exec

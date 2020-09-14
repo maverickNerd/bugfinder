@@ -195,11 +195,11 @@ golangTools() {
 	echo -e "[$GREEN+$RESET] Done."
 
 	echo -e "[$GREEN+$RESET] Installing hakrawler"
-	go get github.com/hakluke/hakrawler
+	go get -u -v github.com/hakluke/hakrawler
 	echo -e "[$GREEN+$RESET] Done."
 
 	echo -e "[$GREEN+$RESET] Installing naabu"
-	GO111MODULE=on go get -v github.com/projectdiscovery/naabu/cmd/naabu
+	GO111MODULE=on go get -u -v github.com/projectdiscovery/naabu/cmd/naabu
 	echo -e "[$GREEN+$RESET] Done."
 
 	echo -e "[$GREEN+$RESET] Installing chaos"
@@ -252,6 +252,14 @@ golangTools() {
 
 	echo -e "[$GREEN+$RESET] Installing slackcat"
 	go get github.com/dwisiswant0/slackcat
+	echo -e "[$GREEN+$RESET] Done."
+
+    echo -e "[$GREEN+$RESET] Installing urlprobe"
+    go get -u github.com/1ndianl33t/urlprobe
+	echo -e "[$GREEN+$RESET] Done."
+
+    echo -e "[$GREEN+$RESET] Installing crobat"
+	go get github.com/cgboal/sonarsearch/crobat
 	echo -e "[$GREEN+$RESET] Done."
 }
 
@@ -526,6 +534,30 @@ additionalTools() {
 		echo -e "[$GREEN+$RESET] Done."
 	fi
 
+	echo -e "[$GREEN+$RESET] Installing automateAll .."
+	if [ -e "$HOME"/tools/automateAll ]; then
+		echo -e "[$GREEN+$RESET] Already installed."
+	else
+		cd $HOME/tools || return
+		git clone https://github.com/maverickNerd/automateAll.git
+		echo -e "[$GREEN+$RESET] Done."
+	fi
+
+    echo -e "[$GREEN+$RESET] Installing continuous-nuclei.."
+	if [ -e "$HOME"/tools/continuous-nuclei ]; then
+		echo -e "[$GREEN+$RESET] Already installed."
+	else
+		cd $HOME/tools || return
+		git clone https://github.com/maverickNerd/continuous-nuclei.git
+		echo -e "[$GREEN+$RESET] Done."
+	fi
+
+    echo -e "[$GREEN+$RESET] Installing Eyewitness.."
+	cd "$HOME"/tools/ || return
+	git clone https://github.com/FortyNorthSecurity/EyeWitness.git
+	sudo bash "$HOME"/tools/EyeWitness/Python/setup/setup.sh
+	echo -e "[$GREEN+$RESET] Done."
+
 	echo -e "[$GREEN+$RESET] Installing wordlists .."
 	if [ -e "$HOME"/tools/wordlists ]; then
 		echo -e "[$GREEN+$RESET] Already installed."
@@ -557,7 +589,7 @@ additionalTools() {
 	
     echo -e "[$GREEN+$RESET] Installing Some Configs .."
 	cd $HOME/ReconPi/configs || return
-	wget https://gist.githubusercontent.com/maverickNerd/b4b4e5f643bd146b01093bb5ed0d649f/raw/ede36414d66d7ad0a501c4384602cd46ae829b4d/token.txt -O tokens.txt
+	wget https://gist.githubusercontent.com/maverickNerd/b4b4e5f643bd146b01093bb5ed0d649f/raw/4de8c107084b13a5d4196fc729574661e83fe5b0/token.txt -O tokens.txt
 	wget https://gist.githubusercontent.com/maverickNerd/2d0de5d547a266be039deff5686eca03/raw/a0f20fca6c58a99c3708d65c1004d2f589534b7d/Amass%2520config.ini -O config.ini
 	wget https://gist.githubusercontent.com/maverickNerd/c9a008908260ed3104fa3cf3af641571/raw/73974ca04cc069a6e5b6f1c0390f3ab3455734fb/Subfinder%2520config.yaml -O config.yaml
 	echo -e "[$GREEN+$RESET] Done."
