@@ -280,7 +280,13 @@ additionalTools() {
 
 	echo -e "[$GREEN+$RESET] Installing nuclei-templates.."
 	nuclei -update-templates
-	echo -e "[$GREEN+$RESET] Done."
+    if [ -e "$HOME"/tools/nuclei-templates ]; then
+        echo -e "[$GREEN+$RESET] Already installed."
+    else
+        cd "$HOME"/tools/ || return
+        git clone https://github.com/projectdiscovery/nuclei-templates.git
+	fi
+    echo -e "[$GREEN+$RESET] Done."
 
 	echo -e "[$GREEN+$RESET] Installing jq.."
 	sudo apt install -y jq
@@ -322,7 +328,6 @@ additionalTools() {
 	else
 		cd "$HOME"/tools/ || return
 		git clone https://github.com/maurosoria/dirsearch.git
-		cd "$HOME"/tools/ || return
 		echo -e "[$GREEN+$RESET] Done."
 	fi
 
