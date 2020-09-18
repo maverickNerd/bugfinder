@@ -1,6 +1,6 @@
 subdomain() {
 	if [[ -z $1 ]]; then
-		echo "Usage: vhost https://example.com"
+		echo "Usage: subdomains example.com"
 	else
     domain=$1
 	root=$(echo $1 | unfurl -u format "%S%r")
