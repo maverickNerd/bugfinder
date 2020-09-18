@@ -420,9 +420,13 @@ fileup() {
 
 	[[ -z "${1}" ]] && { echo "Output zip filename ?"; return; }
 	[[ -z "${2}" ]] && { echo "Path of dir?"; return; }
-zip -r $1.zip $2
-curl -F "file=@$1.zip" https://file.io/?expires=1w >> upload.txt
-rm $1.zip
-echo -e "\n Upload of data completed, Link is valid till 7 days, here is your link: $(cat upload.txt | cut -d '"' -f10)"
-rm upload.txt
+    zip -r $1.zip $2
+    curl -F "file=@$1.zip" https://file.io/?expires=1w >> upload.txt
+    rm $1.zip
+    echo -e "\n Upload of data completed, Link is valid till 7 days, here is your link: $(cat upload.txt | cut -d '"' -f10)"
+    rm upload.txt
+}
+
+vimall() {
+    vimprev $(find . -type f)
 }
