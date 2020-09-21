@@ -261,6 +261,10 @@ golangTools() {
     echo -e "[$GREEN+$RESET] Installing crobat"
 	go get github.com/cgboal/sonarsearch/crobat
 	echo -e "[$GREEN+$RESET] Done."
+    
+    echo -e "[$GREEN+$RESET] Installing teleman"
+	go get github.com/balook/teleman
+	echo -e "[$GREEN+$RESET] Done."
 }
 
 : 'Additional tools'

@@ -82,7 +82,7 @@ vhost() {
 	else
 		domain=$(echo $1 | unfurl -u domain)
 		root=$(echo $1 | unfurl -u format "%S%r")
-		ffuf -mc all -c -u $1 -H "Host: FUZZ.$domain" -w $HOME/tools/wordlists/vhost.txt -ac -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:72.0) Gecko/20100101 Firefox/72.0" -t 100 | tee vhost-$root.txt
+		ffuf -mc all -c -u $1 -H "Host: FUZZ.$domain" -w $HOME/tools/wordlists/vhost.txt -acc "www" -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:72.0) Gecko/20100101 Firefox/72.0" -t 100 | tee vhost-$root.txt
 	fi
 }
 
