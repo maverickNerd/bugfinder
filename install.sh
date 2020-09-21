@@ -557,6 +557,16 @@ additionalTools() {
 		echo -e "[$GREEN+$RESET] Done."
 	fi
 
+    echo -e "[$GREEN+$RESET] Jsmon.."
+	if [ -e "$HOME"/tools/jsmon ]; then
+		echo -e "[$GREEN+$RESET] Already installed."
+	else
+		cd $HOME/tools || return
+		git clone https://github.com/maverickNerd/jsmon.git
+        python3 $HOME/tools/jsmon/setup.py install
+		echo -e "[$GREEN+$RESET] Done."
+	fi
+
     echo -e "[$GREEN+$RESET] Installing Eyewitness.."
 	cd "$HOME"/tools/ || return
 	git clone https://github.com/FortyNorthSecurity/EyeWitness.git
