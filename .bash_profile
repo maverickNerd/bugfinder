@@ -382,7 +382,7 @@ exploit(){
     if [[ -z $1 ]]; then
         echo "Usage: exploit example.com"
     else
-        $HOME/tools/bugfinder/exploit.sh $1
+        $HOME/tools/bugfinder/scripts/exploit.sh $1
     fi
 }
 
