@@ -13,7 +13,7 @@ checkTakeovers() {
 		echo -e "[$GREEN+$RESET] No takeovers found."
 	fi
 
-	startFunction "nuclei to check takeover"
+	echo "nuclei to check takeover"
 	cat $HOME/assets/$1/subdomains/hosts | nuclei -t subdomain-takeover/ -c 50 -o $HOME/assets/$1/subdomains/nuclei-takeover-checks.txt
 	vulnto=$(cat $HOME/assets/$1/subdomains/nuclei-takeover-checks.txt)
 	if [[ $vulnto != "" ]]; then

@@ -4,18 +4,15 @@ mkdir -p $HOME/assets/$1/jsscript
 for url in $(cat $HOME/assets/$1/subdomains/hosts)
 do
     domain=$(echo $url | unfurl -u format "%d")
-    echo "Running gau"
     echo $url | gau | grep -iE "\.js$" | sort -u | httpx -status-code -silent | grep '200' | awk '{print $1}' > $HOME/assets/$1/jsscript/"$domain".txt
-    echo "Running waybackurls"
     echo $url | waybackurls | grep -iE "\.js$" | sort -u | httpx -status-code -silent | grep '200' | awk '{print $1}' >> $HOME/assets/$1/jsscript/"$domain".txt
-    echo "Running subjs"
     echo $url | subjs | httpx -status-code -silent | grep '200' | awk '{print $1}' >> $HOME/assets/$1/jsscript/"$domain".txt
-    echo "Running hakrawler"
     echo $url | hakrawler -js -plain -depth 2 -insecure | grep -iE "\.js$" | httpx -status-code -silent | grep '200' | awk '{print $1}' >> $HOME/assets/$1/jsscript/"$domain".txt
-    sort -u -o $HOME/assets/$2/jsscript/"$domain".txt $HOME/assets/$1/jsscript/"$domain".txt
+    sort -u -o $HOME/assets/$1/jsscript/"$domain".txt $HOME/assets/$1/jsscript/"$domain".txt
 done
+echo "Gathering done"
 cat $HOME/assets/$1/jsscript/*.txt > $HOME/assets/$1/jsscript/all_jsscript
-cat $HOME/assets/$1/jsscript/all_scripts > $HOME/tools/jsmon/targets/$1.txt
+cat $HOME/assets/$1/jsscript/all_jsscript > $HOME/tools/jsmon/targets/$1.txt
 }
 
 getjs_response(){

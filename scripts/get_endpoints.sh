@@ -1,7 +1,7 @@
 #Gather Endpoints From JsFiles
 endpoint_js(){
 	echo -e "\n\e[36m[\e[32m+\e[36m]\e[92m Started gathering Endpoints\e[0m\n";
-	interlace -tL $HOME/assets/$1/jsscript/all_jsscript -threads 5 -c "echo 'Scanning _target_ Now' ; python3 $HOME/tools/LinkFinder/linkfinder.py -d -i _target_ -o cli >> $HOME/assets/$1/endpoints.txt" -v
+	python3 $HOME/tools/LinkFinder/linkfinder.py -d -i $HOME/assets/$1/jsscript/all_jsscript -o cli >> $HOME/assets/$1/endpoints.txt
 }
 
 #Gather JSFilesWordlist
