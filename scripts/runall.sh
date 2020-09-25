@@ -48,22 +48,36 @@ get_endpoints(){
 small_recon() {
     echo -e "[$GREEN+$RESET] Resolving single subdomain now"
     $HOME/tools/bugfinder/scripts/single.sh $url
-    export url=$url
-    export -f run_nuclei && export -f run_portscan && export -f run_smuggler && export -f get_jsfiles
-    parallel ::: run_nuclei run_smuggler run_portscan get_jsfiles ::: $url
-    export -f get_jssecrets && export -f get_endpoints
-    parallel ::: get_jssecrets get_endpoints ::: $url
+#    export url=$url
+#    export -f run_nuclei && export -f run_portscan && export -f run_smuggler && export -f get_jsfiles
+#    parallel ::: run_nuclei run_smuggler run_portscan get_jsfiles ::: $url
+#    export -f get_jssecrets && export -f get_endpoints
+#    parallel ::: get_jssecrets get_endpoints ::: $url
+    run_nuclei
+    run_smuggler
+    run_portscan
+    get_jsfiles
+    get_jssecrets
+    get_endpoints
     echo -e "[$GREEN+$RESET] All Done, put your analysis hat now."
 }
 
 medium_recon(){
     echo -e "[$GREEN+$RESET] Getting subdomains now"
     $HOME/tools/bugfinder/scripts/get_subdomains.sh $url
-    export url=$url
-    export -f get_screenshot && export -f run_nuclei && export -f check_subtko && export -f run_portscan && export -f run_smuggler && export -f get_jsfiles
-    parallel ::: get_screenshot run_nuclei check_subtko run_smuggler run_portscan get_jsfiles ::: $url
-    export -f get_jssecrets && export -f get_endpoints
-    parallel ::: get_jssecrets get_endpoints ::: $url
+#    export url=$url
+#    export -f get_screenshot && export -f run_nuclei && export -f check_subtko && export -f run_portscan && export -f run_smuggler && export -f get_jsfiles
+#    parallel ::: get_screenshot run_nuclei check_subtko run_smuggler run_portscan get_jsfiles ::: $url
+#    export -f get_jssecrets && export -f get_endpoints
+#    parallel ::: get_jssecrets get_endpoints ::: $url
+    get_screenshot
+    run_nuclei
+    check_subtko
+    run_smuggler
+    run_portscan
+    get_jsfiles
+    get_jssecrets
+    get_endpoints
     echo -e "[$GREEN+$RESET] All Done, put your analysis hat now."
 }
 

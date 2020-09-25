@@ -5,7 +5,7 @@ portscan(){
     echo -e "[$GREEN+$RESET] Port Scan finished"
 
     echo -e "[$GREEN+$RESET] Running Brutespray now"
-    brutespray --file $HOME/assets/$1/portscan/reconpi-nmap.gnmap -o $HOME/assets/$1/portscan/
+    brutespray --file $HOME/assets/$1/portscan/reconpi-nmap.gnmap --threads 10 --hosts 5 -o $HOME/assets/$1/portscan/
 }
 
 [[ -z "${1}" ]] && { echo "outdir name ?, , inside $HOME/assets/ dir"; exit; }
