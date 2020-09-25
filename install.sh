@@ -99,8 +99,8 @@ golangInstall() {
 : 'Golang tools'
 golangTools() {
 	echo -e "[$GREEN+$RESET] Installing subfinder.."
-	go get -u -v github.com/projectdiscovery/subfinder/cmd/subfinder
-	echo -e "[$GREEN+$RESET] Done."
+	GO111MODULE=on go get -u -v github.com/projectdiscovery/v2/subfinder/cmd/subfinder
+    echo -e "[$GREEN+$RESET] Done."
 
 	echo -e "[$GREEN+$RESET] Installing subjack.."
 	go get -u -v github.com/haccer/subjack
