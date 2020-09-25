@@ -612,7 +612,13 @@ additionalTools() {
 	wget https://gist.githubusercontent.com/maverickNerd/2d0de5d547a266be039deff5686eca03/raw/a0f20fca6c58a99c3708d65c1004d2f589534b7d/Amass%2520config.ini -O config.ini
 	wget https://gist.githubusercontent.com/maverickNerd/c9a008908260ed3104fa3cf3af641571/raw/73974ca04cc069a6e5b6f1c0390f3ab3455734fb/Subfinder%2520config.yaml -O config.yaml
 	echo -e "[$GREEN+$RESET] Done."
-
+    echo -e "[$GREEN+$RESET] Installing Brutespray .."
+    apt-get install brutespray
+	echo -e "[$GREEN+$RESET] Done."
+    echo -e "[$GREEN+$RESET] Installing Smuggler .."
+	cd "$HOME"/tools/ || return
+	git clone https://github.com/defparam/smuggler.git
+    echo -e "[$GREEN+$RESET] Done."
 }
 
 : 'Dashboard setup'
