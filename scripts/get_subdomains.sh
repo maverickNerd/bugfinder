@@ -61,6 +61,7 @@ subdomain() {
     cat $HOME/assets/"$domain"/subdomains/all_subdomains | sort -u | "$HOME"/go/bin/shuffledns -silent -d "$domain" -r $HOME/assets/"$domain"/subdomains/resolvers.txt > $HOME/assets/"$domain"/subdomains/alive_subdomains
     rm -rf $HOME/assets/"$domain"/subdomains/*"$root".txt
     rm -rf $HOME/assets/"$domain"/subdomains/dnsdumpster_"$root".html
+    mv $HOME/assets/"$domain"/subdomains/all_subdomains $HOME/assets/"$domain"/subdomains/subdomains
 
     echo -e "[$GREEN+$RESET] Getting alive hosts.."
     cat $HOME/assets/"$domain"/subdomains/alive_subdomains | "$HOME"/go/bin/httprobe -prefer-https | tee $HOME/assets/"$domain"/subdomains/hosts
