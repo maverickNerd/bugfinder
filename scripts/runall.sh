@@ -86,24 +86,24 @@ large_recon() {
     folder=$program
     mkdir -p $HOME/assets/$folder/subdomains
 
- #   findomain -f $file -u $HOME/assets/$folder/subdomains/findomain_domains.txt
-  #  cat $file | assetfinder --subs-only >> $HOME/assets/$folder/subdomains/assetfinder_domains.txt
-   # wget https://raw.githubusercontent.com/janmasarik/resolvers/master/resolvers.txt -O $HOME/assets/"$folder"/subdomains/resolvers.txt
-#    amass enum -df $file -config "$HOME"/ReconPi/configs/config.ini -rf $HOME/assets/$folder/subdomains/resolvers.txt -o $HOME/assets/$folder/subdomains/ammas_domains.txt
-    #subfinder -dL $file -all -config "$HOME"/ReconPi/configs/config.yaml -o $HOME/assets/$folder/subdomains/subfinder_domains.txt
-    #chaos -dL $file -key "b868ac439b0be0895f3714b8dec7fb82417778cbd3596508fd38c8a286a810af" -o $HOME/assets/$folder/subdomains/chaos_domains.txt
-    #cat $HOME/assets/$folder/subdomains/*domains.txt > $HOME/assets/$folder/subdomains/subdomains
-    #sort -u $HOME/assets/$folder/subdomains/subdomains -o $HOME/assets/$folder/subdomains/subdomains
-    #cat $HOME/assets/"$folder"/subdomains/subdomains | "$HOME"/go/bin/shuffledns -silent -r $HOME/assets/"$folder"/subdomains/resolvers.txt > $HOME/assets/"$folder"/subdomains/alive_subdomains
-    #echo -e "[$GREEN+$RESET] Getting alive hosts.."
-    #cat $HOME/assets/"$folder"/subdomains/alive_subdomains | "$HOME"/go/bin/httprobe -prefer-https | tee $HOME/assets/"$folder"/subdomains/hosts
-    #echo -e "[$GREEN+$RESET] Subdomain Enumeration Done."
+    findomain -f $file -u $HOME/assets/$folder/subdomains/findomain_domains.txt
+    cat $file | assetfinder --subs-only >> $HOME/assets/$folder/subdomains/assetfinder_domains.txt
+    wget https://raw.githubusercontent.com/janmasarik/resolvers/master/resolvers.txt -O $HOME/assets/"$folder"/subdomains/resolvers.txt
+    amass enum -df $file -config "$HOME"/ReconPi/configs/config.ini -rf $HOME/assets/$folder/subdomains/resolvers.txt -o $HOME/assets/$folder/subdomains/ammas_domains.txt
+    subfinder -dL $file -all -config "$HOME"/ReconPi/configs/config.yaml -o $HOME/assets/$folder/subdomains/subfinder_domains.txt
+    chaos -dL $file -key "b868ac439b0be0895f3714b8dec7fb82417778cbd3596508fd38c8a286a810af" -o $HOME/assets/$folder/subdomains/chaos_domains.txt
+    cat $HOME/assets/$folder/subdomains/*domains.txt > $HOME/assets/$folder/subdomains/subdomains
+    sort -u $HOME/assets/$folder/subdomains/subdomains -o $HOME/assets/$folder/subdomains/subdomains
+    cat $HOME/assets/"$folder"/subdomains/subdomains | "$HOME"/go/bin/shuffledns -silent -r $HOME/assets/"$folder"/subdomains/resolvers.txt > $HOME/assets/"$folder"/subdomains/alive_subdomains
+    echo -e "[$GREEN+$RESET] Getting alive hosts.."
+    cat $HOME/assets/"$folder"/subdomains/alive_subdomains | "$HOME"/go/bin/httprobe -prefer-https | tee $HOME/assets/"$folder"/subdomains/hosts
+    echo -e "[$GREEN+$RESET] Subdomain Enumeration Done."
 
-#    get_screenshot $program
- #   run_nuclei $program
-  #  check_subtko $program
-   # run_smuggler $program
-   # run_portscan $program
+    get_screenshot $program
+    run_nuclei $program
+    check_subtko $program
+    run_smuggler $program
+    run_portscan $program
     get_jsfiles $program
     get_jssecrets $program
     get_endpoints $program
